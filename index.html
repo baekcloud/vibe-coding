@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5학년 5반 바이브 코딩 쇼케이스</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #10b981;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+      --shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-main);
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    header {
+      max-width: 1400px;
+      margin: 0 auto 24px;
+      background: white;
+      padding: 20px 28px;
+      border-radius: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .title-group h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .title-group p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: white; border-color: var(--border); color: var(--text-main); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* 5x5 그리드 컨테이너 */
+    .grid-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1100px) { .grid-container { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 720px) { .grid-container { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .grid-container { grid-template-columns: 1fr; } }
+
+    .slot-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 16px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 175px;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .slot-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: #cbd5e1;
+    }
+    .slot-card.has-code {
+      border-color: #c7d2fe;
+      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+    }
+
+    .slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slot-num {
+      background: #e0e7ff;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-status {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .badge-empty { background: #f1f5f9; color: #94a3b8; }
+    .badge-ready { background: #dcfce7; color: #15803d; }
+
+    .slot-body { margin-top: 10px; flex-grow: 1; cursor: pointer; }
+    .slot-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .slot-author {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .slot-desc {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .slot-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .btn-run {
+      font-size: 12px;
+      padding: 5px 12px;
+      background: var(--primary);
+      color: white;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-run:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+    .btn-edit-slot {
+      font-size: 12px;
+      color: #64748b;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* 모달 공통 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    /* 실행 뷰어 모달 (대형 캔버스) */
+    .viewer-content {
+      background: white;
+      width: 95vw;
+      max-width: 1200px;
+      height: 90vh;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .viewer-header {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .viewer-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+    .viewer-footer {
+      padding: 12px 20px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 업로드/수정 모달 */
+    .edit-content {
+      background: white;
+      width: 90vw;
+      max-width: 640px;
+      max-height: 90vh;
+      border-radius: 16px;
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .form-group textarea { height: 160px; font-family: monospace; font-size: 12px; resize: vertical; }
+
+    /* 로딩 인디케이터 */
+    #loading-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      display: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading-bar"></div>
+
+  <header>
+    <div class="title-group">
+      <h1>🚀 5학년 5반 바이브 코딩 아케이드</h1>
+      <p>우리 반 친구들이 AI와 함께 직접 만든 프로그램 갤러리입니다. 카드를 눌러 직접 플레이해 보세요!</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" onclick="loadAllProjects()">🔄 새로고침</button>
+    </div>
+  </header>
+
+  <main class="grid-container" id="gridContainer"></main>
+
+  <!-- 1. 실행 뷰어 모달 (보안 권한 풀셋 적용: allow-same-origin, allow-forms, allow-popups) -->
+  <div class="modal-overlay" id="viewerModal">
+    <div class="viewer-content">
+      <div class="viewer-header">
+        <div>
+          <strong id="viewTitle" style="font-size: 18px; color: var(--primary);">작품 제목</strong>
+          <span id="viewAuthor" style="font-size: 13px; color: var(--text-muted); margin-left: 8px;">제작자</span>
+        </div>
+        <div>
+          <button class="btn btn-outline" onclick="reloadIframe()" style="padding: 6px 12px;">다시 시작</button>
+          <button class="btn btn-outline" onclick="closeViewer()" style="padding: 6px 12px; margin-left: 6px;">✕ 닫기</button>
+        </div>
+      </div>
+      <iframe class="viewer-frame" id="projectIframe" sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups"></iframe>
+      <div class="viewer-footer">
+        <span style="font-size: 12px; color: var(--text-muted);">💡 키보드나 마우스로 직접 조작할 수 있습니다.</span>
+        <button class="btn btn-outline" id="viewEditBtn" style="font-size: 13px;">✏️ 이 프로그램 코드 수정하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 업로드 / 수정 모달 -->
+  <div class="modal-overlay" id="editModal">
+    <div class="edit-content">
+      <h2 id="editModalTitle" style="font-size: 18px; margin-bottom: 16px;">프로그램 업로드 & 수정</h2>
+      
+      <div class="form-group">
+        <label>작성자 (출석번호 / 이름)</label>
+        <input type="text" id="editAuthor" placeholder="예: 5번 김철수">
+      </div>
+
+      <div class="form-group">
+        <label>프로그램 제목</label>
+        <input type="text" id="editTitle" placeholder="예: 스페이스 레이저 슈팅 게임">
+      </div>
+
+      <div class="form-group">
+        <label>설명 (한 줄 소개)</label>
+        <input type="text" id="editDesc" placeholder="예: 방향키로 비행기를 움직여 외계인을 물리치는 게임입니다.">
+      </div>
+
+      <div class="form-group">
+        <label>수정 비밀번호 (4자리 PIN 또는 선생님 마스터 비밀번호)</label>
+        <input type="password" id="editPin" placeholder="처음 등록 시 사용할 4자리 숫자를 입력하세요">
+        <small style="color: var(--text-muted); font-size: 11px;">* 처음 등록할 때 지정한 번호로만 나중에 수정할 수 있습니다.</small>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0;">HTML 코드 내용</label>
+          <input type="file" id="fileUpload" accept=".html,.htm" style="display:none;" onchange="handleFileSelect(event)">
+          <button type="button" class="btn btn-outline" style="font-size:11px; padding:4px 8px;" onclick="document.getElementById('fileUpload').click()">📁 .html 파일 불러오기</button>
+        </div>
+        <textarea id="editCode" placeholder="<!DOCTYPE html> ... AI가 만들어준 전체 코드를 여기에 붙여넣으세요."></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
+        <button class="btn btn-outline" onclick="closeEditModal()">취소</button>
+        <button class="btn btn-primary" onclick="saveProject()">저장 및 배포</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ★★★ [필수] 여기에 Step 1에서 복사한 Google Apps Script 웹 앱 URL을 붙여넣으세요 ★★★
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxqkOz9CMvoXRK5O7cRKZG4wby7zirf3aNO6ItEDiM71j1Cts10wUzVxrxm7DKJdmHhrg/exec";
+
+    let projects = [];
+    let currentSlot = null;
+
+    // 1. 초기 25개 슬롯 렌더링
+    function initSlots() {
+      const container = document.getElementById('gridContainer');
+      container.innerHTML = '';
+      for (let i = 1; i <= 25; i++) {
+        const card = document.createElement('div');
+        card.className = 'slot-card';
+        card.id = `slot-${i}`;
+        card.innerHTML = `
+          <div class="slot-top">
+            <span class="slot-num">${i}번</span>
+            <span class="badge-status badge-empty">대기 중</span>
+          </div>
+          <div class="slot-body" onclick="openViewer(${i})">
+            <div class="slot-title">${i}번 프로젝트</div>
+            <div class="slot-author">${i}번 학생</div>
+            <div class="slot-desc">아직 등록된 작품이 없습니다.</div>
+          </div>
+          <div class="slot-footer">
+            <button class="btn-run" disabled id="runBtn-${i}" onclick="openViewer(${i})">체험하기</button>
+            <button class="btn-edit-slot" onclick="openEditModal(${i})">코드 등록/수정</button>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    // 2. 구글 시트에서 전체 데이터 불러오기 (GET)
+    async function loadAllProjects() {
+      if (!GAS_API_URL || GAS_API_URL.includes("YOUR_DEPLOYMENT_ID")) {
+        console.warn("GAS_API_URL이 설정되지 않았습니다.");
+        return;
+      }
+      showLoading(true);
+      try {
+        const response = await fetch(GAS_API_URL);
+        const result = await response.json();
+        if (result.status === 'success') {
+          projects = result.data;
+          updateGridUI();
+        }
+      } catch (err) {
+        console.error("데이터 로드 실패:", err);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    // 3. UI 갱신
+    function updateGridUI() {
+      projects.forEach(p => {
+        const card = document.getElementById(`slot-${p.slot}`);
+        if (!card) return;
+
+        const badge = card.querySelector('.badge-status');
+        const titleEl = card.querySelector('.slot-title');
+        const authorEl = card.querySelector('.slot-author');
+        const descEl = card.querySelector('.slot-desc');
+        const runBtn = document.getElementById(`runBtn-${p.slot}`);
+
+        titleEl.textContent = p.title || `${p.slot}번 프로젝트`;
+        authorEl.textContent = p.studentName || `${p.slot}번 학생`;
+        descEl.textContent = p.description || '등록된 설명이 없습니다.';
+
+        if (p.hasCode) {
+          card.classList.add('has-code');
+          badge.className = 'badge-status badge-ready';
+          badge.textContent = '체험 가능';
+          runBtn.disabled = false;
+        } else {
+          card.classList.remove('has-code');
+          badge.className = 'badge-status badge-empty';
+          badge.textContent = '대기 중';
+          runBtn.disabled = true;
+        }
+      });
+    }
+
+    // 4. 실행 뷰어 (방어 스크립트 결합 및 자동 포커스 활성화)
+    function openViewer(slot) {
+      const project = projects.find(p => p.slot === slot);
+      if (!project || !project.code) {
+        alert("아직 등록된 프로그램 코드가 없습니다. [코드 등록/수정]을 먼저 진행해 주세요!");
+        return;
+      }
+      currentSlot = slot;
+      document.getElementById('viewTitle').textContent = `[${slot}번] ${project.title}`;
+      document.getElementById('viewAuthor').textContent = `제작: ${project.studentName}`;
+      
+      const iframe = document.getElementById('projectIframe');
+
+      // 무한 루프 / 무한 alert 방지 및 런타임 에러 시 화면 상단 안내 배너 주입
+      const guardCode = `
+        <script>
+          let alertCount = 0;
+          const rawAlert = window.alert;
+          window.alert = function(msg) {
+            if (++alertCount > 4) {
+              console.warn("알림창 반복 차단됨");
+              return;
+            }
+            rawAlert(msg);
+          };
+
+          window.onerror = function(msg, url, line) {
+            const errDiv = document.createElement('div');
+            errDiv.style = "position:fixed;top:0;left:0;right:0;background:#fef2f2;color:#991b1b;padding:10px 14px;font-size:12px;z-index:999999;border-bottom:2px solid #ef4444;font-family:sans-serif;box-shadow:0 2px 8px rgba(0,0,0,0.1);";
+            errDiv.innerHTML = "⚠️ <strong>실행 오류 발생:</strong> " + msg + " (라인: " + line + ") - AI에게 이 메시지를 전달하여 수정을 요청하세요.";
+            document.body.prepend(errDiv);
+            return false;
+          };
+        <\/script>
+      `;
+
+      iframe.srcdoc = guardCode + project.code;
+
+      // 키보드 조작용 포커스 자동 활성화
+      iframe.onload = () => {
+        iframe.focus();
+        if (iframe.contentWindow) {
+          iframe.contentWindow.focus();
+        }
+      };
+
+      document.getElementById('viewEditBtn').onclick = () => {
+        closeViewer();
+        openEditModal(slot);
+      };
+
+      document.getElementById('viewerModal').classList.add('active');
+    }
+
+    function reloadIframe() {
+      if (currentSlot) {
+        openViewer(currentSlot);
+      }
+    }
+
+    function closeViewer() {
+      document.getElementById('projectIframe').srcdoc = "";
+      document.getElementById('viewerModal').classList.remove('active');
+    }
+
+    // 5. 등록 및 수정 모달
+    function openEditModal(slot) {
+      currentSlot = slot;
+      const project = projects.find(p => p.slot === slot) || {};
+      
+      document.getElementById('editModalTitle').textContent = `[5학년 5반 ${slot}번] 프로젝트 등록/수정`;
+      document.getElementById('editAuthor').value = project.studentName || `${slot}번 학생`;
+      document.getElementById('editTitle').value = project.title || '';
+      document.getElementById('editDesc').value = project.description || '';
+      document.getElementById('editPin').value = '';
+      document.getElementById('editCode').value = project.code || '';
+
+      document.getElementById('editModal').classList.add('active');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('active');
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('editCode').value = e.target.result;
+      };
+      reader.readAsText(file);
+    }
+
+    // 6. 구글 시트로 저장 (POST)
+    async function saveProject() {
+      const author = document.getElementById('editAuthor').value.trim();
+      const title = document.getElementById('editTitle').value.trim();
+      const desc = document.getElementById('editDesc').value.trim();
+      const pin = document.getElementById('editPin').value.trim();
+      const code = document.getElementById('editCode').value.trim();
+
+      if (!pin) {
+        alert("비밀번호(4자리 숫자 또는 선생님 비밀번호)를 반드시 입력해야 합니다!");
+        return;
+      }
+      if (!code) {
+        alert("업로드할 HTML 코드를 입력해 주세요.");
+        return;
+      }
+
+      showLoading(true);
+
+      const payload = {
+        slot: currentSlot,
+        studentName: author,
+        title: title || `${currentSlot}번 작품`,
+        description: desc,
+        pin: pin,
+        code: code
+      };
+
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          alert("🎉 성공적으로 등록되었습니다!");
+          closeEditModal();
+          await loadAllProjects();
+        } else {
+          alert("❌ 오류: " + result.message);
+        }
+      } catch (err) {
+        alert("저장 중 통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+        console.error(err);
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function showLoading(show) {
+      document.getElementById('loading-bar').style.display = show ? 'block' : 'none';
+    }
+
+    // 초기화 실행
+    initSlots();
+    loadAllProjects();
+  </script>
+</body>
+</html>
