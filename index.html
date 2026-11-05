@@ -3,159 +3,748 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#dfdedb">
   <title>5학년 5반 바이브 코딩 쇼케이스</title>
-  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: #f1f5f9;
-      --card-bg: #ffffff;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --accent: #10b981;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-      --shadow-hover: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      --bg: #dfdedb;
+      --surface: #d3d2ce;
+      --paper: #ecebe7;
+      --ink: #26251e;
+      --muted: #57554d;
+      --accent: #1d49c0;
+      --accent-ink: #ffffff;
+
+      --font-display: "Hanken Grotesk", "Noto Sans KR", sans-serif;
+      --font-text: "Hanken Grotesk", "Noto Sans KR", sans-serif;
+
+      --step-small: 1rem;
+      --step-body: clamp(1rem, 0.97rem + 0.18vw, 1.125rem);
+      --step-lead: clamp(1.25rem, 1.12rem + 0.5vw, 1.5rem);
+      --step-head: clamp(2rem, 1.35rem + 2.8vw, 3.625rem);
+      --step-display: clamp(2.375rem, 1.25rem + 3.7vw, 4.5rem);
+
+      --margin: clamp(1.125rem, 2.2vw, 2rem);
+      --gutter: clamp(0.75rem, 1.4vw, 1.25rem);
+      --section: clamp(4.5rem, 8vw, 7.5rem);
+      --radius: 0px;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+      --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+      --t-press: 140ms;
+      --t-hover: 180ms;
+      --t-ui: 240ms;
+      --t-reveal: 800ms;
+      --stagger-line: 90ms;
+      --stagger-item: 70ms;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body {
-      font-family: 'Pretendard', -apple-system, sans-serif;
-      background: var(--bg-color);
-      color: var(--text-main);
-      padding: 24px;
-      min-height: 100vh;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-text);
+      font-size: var(--step-body);
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: -0.005em;
+      font-kerning: normal;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
     }
 
-    header {
-      max-width: 1400px;
-      margin: 0 auto 24px;
-      background: white;
-      padding: 20px 28px;
-      border-radius: 16px;
+    h1, h2, h3, p, figure, blockquote, ul, ol, dl, dd { margin: 0; }
+    ul[class], ol[class] { padding: 0; list-style: none; }
+    img, video, svg { display: block; max-width: 100%; }
+    img, video { height: auto; background: var(--surface); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; padding: 0; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    :target { scroll-margin-top: 2rem; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 0.96;
+      text-wrap: balance;
+      hyphens: none;
+    }
+    p { max-width: 60ch; text-wrap: pretty; }
+    .nums { font-variant-numeric: tabular-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    /* Loading indicator */
+    #loading-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent);
+      display: none;
+      z-index: 9999;
+    }
+
+    /* Buttons & links */
+    .button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      padding: 0 1.5rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: var(--step-body);
+      font-weight: 500;
+      border-radius: var(--radius);
+      white-space: nowrap;
+      overflow: clip;
+      transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, color var(--t-hover) ease;
+    }
+    .button:active { transform: scale(0.97); }
+    .button--ink {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .button--surface {
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .link-plain {
+      font-size: var(--step-body);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: 0.08em;
+      transition: color var(--t-hover) ease, opacity var(--t-hover) ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .button:hover { background: var(--ink); color: var(--accent-ink); }
+      .button--ink:hover { background: var(--accent); color: var(--accent-ink); }
+      .button--surface:hover { background: var(--ink); color: var(--paper); }
+      .link-plain:hover { color: var(--accent); }
+    }
+
+    /* Recurring stationery stripe motif (flex row of filled blocks) */
+    .stripe-band {
+      display: flex;
+      width: 100%;
+      height: 52px;
+      overflow: clip;
+      background: var(--paper);
+    }
+    .stripe-band span {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+    }
+    .stripe-band span:nth-child(odd) { background: var(--ink); }
+    .stripe-band span:nth-child(even) { background: var(--paper); }
+    .stripe-band--thin { height: 10px; }
+
+    /* =========================================================
+       HERO: Striped card beside the room (50 / 50 split)
+       ========================================================= */
+    .hero {
+      padding: var(--margin);
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--gutter);
+      align-items: stretch;
+    }
+    .hero-card {
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(100svh - (var(--margin) * 2));
+      min-width: 0;
+    }
+    .hero-card__main {
+      padding: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3.5vw, 3rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-block: auto;
+    }
+    .hero-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: clamp(1.5rem, 2.8vw, 2.25rem);
+    }
+    .hero-stamp svg {
+      width: 44px;
+      height: 44px;
+      flex: none;
+    }
+    .hero-title {
+      font-size: var(--step-display);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      max-width: 14ch;
+      color: var(--ink);
+    }
+    .hero-lead {
+      margin-top: clamp(1.5rem, 2.4vw, 2.25rem);
+      font-size: var(--step-body);
+      line-height: 1.6;
+      max-width: 34ch;
+      color: var(--ink);
+    }
+    .hero-lead p {
+      max-width: none;
+    }
+    .hero-lead__era {
+      margin-top: 1.15rem;
+      font-weight: 500;
+    }
+    .hero-actions {
+      margin-top: clamp(1.5rem, 2.4vw, 2.25rem);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .hero-card__foot {
+      padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem) 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .hero-room {
+      position: sticky;
+      top: var(--margin);
+      min-height: calc(100svh - (var(--margin) * 2));
+      background: var(--surface);
+      padding: clamp(1.25rem, 2.6vw, 2.25rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      overflow: clip;
+    }
+    .vibe-studio {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-block: auto;
+    }
+    .vibe-studio__heading {
+      font-size: var(--step-lead);
+      font-weight: 500;
+      color: var(--ink);
+      text-align: center;
+      max-width: none;
+    }
+    .vibe-partners {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .ai-partner-card {
+      background: var(--paper);
+      color: var(--ink);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.7rem;
+      border-top: 5px solid transparent;
+      transition: background-color var(--t-hover) ease, transform var(--t-press) var(--ease-out), border-color var(--t-hover) ease;
+    }
+    .ai-partner-card:active { transform: scale(0.98); }
+    .ai-partner-card.is-active {
+      background: #ffffff;
+      border-top-color: var(--accent);
+    }
+    .ai-partner-mark {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+    .ai-partner-card.is-active .ai-partner-mark {
+      background: var(--paper);
+    }
+    .ai-partner-mark svg {
+      width: 26px;
+      height: 26px;
+      flex: none;
+    }
+    .ai-partner-mark--gemini { color: #1d49c0; }
+    .ai-partner-mark--claude { color: #b85a32; }
+    .ai-partner-mark--chatgpt { color: #0d7a5f; }
+    .ai-partner-name {
+      font-size: var(--step-body);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .vibe-console {
+      background: var(--paper);
+      padding: clamp(1.15rem, 2vw, 1.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .vibe-console__row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .vibe-console__tag {
+      font-size: var(--step-small);
+      font-weight: 500;
+      color: var(--accent);
+    }
+    .vibe-console__prompt {
+      font-size: var(--step-body);
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.45;
+      max-width: none;
+    }
+    .vibe-console__code {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.85rem 1rem;
+      font-size: var(--step-small);
+      line-height: 1.5;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      box-shadow: var(--shadow);
+      gap: 0.75rem;
+    }
+    .vibe-console__snippet {
+      color: var(--paper);
+    }
+    .vibe-console__try {
+      padding: 0.35rem 0.75rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: var(--step-small);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .hero-room__caption {
+      padding: 0.6rem 0.95rem;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: var(--step-small);
+      align-self: flex-start;
+      max-width: 100%;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .ai-partner-card:hover { background: #ffffff; }
+      .vibe-console__try:hover { background: var(--paper); color: var(--ink); }
     }
 
-    .title-group h1 {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .title-group p {
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-top: 4px;
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: auto;
+        gap: var(--gutter);
+      }
+      .stripe-band span:nth-child(n+15) {
+        display: none;
+      }
+      .hero-room {
+        position: relative;
+        top: auto;
+        min-height: auto;
+        padding: 1.15rem;
+      }
+      .hero-card {
+        position: relative;
+        z-index: 2;
+        min-height: auto;
+      }
+      .stripe-band { height: 34px; }
+      .hero-card__main {
+        padding: 1.5rem 1.15rem 1.4rem;
+      }
+      .hero-stamp {
+        margin-bottom: 1rem;
+      }
+      .hero-stamp svg {
+        width: 36px;
+        height: 36px;
+      }
+      .hero-title {
+        font-size: clamp(2.125rem, 8.8vw, 2.875rem);
+      }
+      .hero-lead {
+        margin-top: 1.1rem;
+      }
+      .hero-actions {
+        margin-top: 1.25rem;
+      }
+      .hero-card__foot {
+        padding: 0.9rem 1.15rem 1.35rem;
+        gap: 0.85rem 1.15rem;
+      }
+      .vibe-partners {
+        gap: 0.5rem;
+      }
+      .ai-partner-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.45rem;
+        padding: 0.75rem 0.35rem;
+      }
+      .ai-partner-name {
+        white-space: nowrap;
+      }
+      .ai-partner-role {
+        display: none;
+      }
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn {
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline { background: white; border-color: var(--border); color: var(--text-main); }
-    .btn-outline:hover { background: #f8fafc; }
-
-    /* 5x5 그리드 컨테이너 */
-    .grid-container {
-      max-width: 1400px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 16px;
-    }
-
-    @media (max-width: 1100px) { .grid-container { grid-template-columns: repeat(3, 1fr); } }
-    @media (max-width: 720px) { .grid-container { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 480px) { .grid-container { grid-template-columns: 1fr; } }
-
-    .slot-card {
-      background: var(--card-bg);
-      border-radius: 14px;
-      padding: 16px;
-      border: 2px solid var(--border);
-      box-shadow: var(--shadow);
+    /* =========================================================
+       SECTION 2: SHOWCASE (Output slips over subtle classroom)
+       ========================================================= */
+    .showcase {
+      position: relative;
+      width: 100%;
+      min-height: 92svh;
+      margin-top: var(--section);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      height: 175px;
-      position: relative;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: clip;
+      background: #433f35;
     }
-    .slot-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-hover);
-      border-color: #cbd5e1;
+    .showcase__bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      opacity: 0.64;
+      filter: saturate(0.88) contrast(0.96);
+    }
+    .showcase__intro {
+      position: relative;
+      z-index: 2;
+      margin: clamp(3rem, 6vw, 5rem) var(--margin) 2.5rem;
+      margin-left: max(var(--margin), 12%);
+      max-width: 40rem;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      background: rgba(38, 37, 30, 0.82);
+      color: var(--paper);
+    }
+    .showcase__intro h2 {
+      font-size: var(--step-head);
+      color: var(--paper);
+      margin-bottom: 1rem;
+    }
+    .showcase__statement {
+      font-size: var(--step-lead);
+      line-height: 1.5;
+      color: var(--paper);
+      max-width: 38ch;
+    }
+    .showcase__actions {
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .showcase__shuffle-btn {
+      padding: 0.5rem 1rem;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: var(--step-small);
+      font-weight: 500;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    .showcase__shuffle-btn:active { transform: scale(0.97); }
+    .slips-row {
+      position: relative;
+      z-index: 2;
+      padding-inline: var(--margin);
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .slip {
+      background: var(--paper);
+      color: var(--ink);
+      padding: 1.25rem 1.1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      border-top: 5px solid transparent;
+      transition: transform var(--t-ui) var(--ease-out), background-color var(--t-hover) ease, border-color var(--t-hover) ease;
+    }
+    .slip.is-ready {
+      background: #ffffff;
+      border-top-color: var(--accent);
+    }
+    .slip--h1 { min-height: 300px; }
+    .slip--h2 { min-height: 356px; transform: rotate(-1.1deg); transform-origin: bottom center; }
+    .slip--h3 { min-height: 278px; }
+    .slip--h4 { min-height: 382px; transform: rotate(1.2deg); transform-origin: bottom center; }
+    .slip--h5 { min-height: 320px; }
+    .slip--h6 { min-height: 348px; transform: rotate(-0.9deg); transform-origin: bottom center; }
+    .slip__head {
+      font-size: var(--step-body);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .slip__dots {
+      font-size: var(--step-small);
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .slip__copy {
+      font-size: var(--step-small);
+      line-height: 1.5;
+      color: inherit;
+      margin-bottom: 1.25rem;
+    }
+    .slip__action {
+      font-size: var(--step-small);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+    .slip.is-ready .slip__action {
+      color: var(--accent);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .showcase__shuffle-btn:hover {
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .slip:hover {
+        transform: translateY(-6px) rotate(0deg);
+      }
+    }
+    @media (max-width: 1100px) {
+      .slips-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding-bottom: var(--margin);
+      }
+      .slip--h1, .slip--h2, .slip--h3, .slip--h4, .slip--h5, .slip--h6 {
+        min-height: 240px;
+        transform: none;
+      }
+    }
+    @media (max-width: 640px) {
+      .showcase__intro {
+        margin: 2.25rem var(--margin) 1.75rem;
+      }
+      .slips-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding-bottom: var(--margin);
+      }
+      .slip--h1, .slip--h2, .slip--h3, .slip--h4, .slip--h5, .slip--h6 {
+        min-height: 210px;
+      }
+    }
+
+    /* =========================================================
+       SECTION 3: 25 STUDENT SLOTS (5x5 Card Grid)
+       ========================================================= */
+    .roster-section {
+      padding: var(--section) var(--margin) clamp(3.5rem, 6vw, 5rem);
+    }
+    .roster-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .roster-heading {
+      font-size: var(--step-head);
+      line-height: 1.02;
+    }
+    .roster-heading__soft {
+      display: block;
+      color: var(--muted);
+    }
+    .roster-heading__strong {
+      display: block;
+      color: var(--ink);
+    }
+    .roster-top__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .roster-status-summary {
+      font-size: var(--step-body);
+      color: var(--ink);
+      padding: 0.65rem 1rem;
+      background: var(--paper);
+    }
+
+    .roster-filter-bar {
+      margin-bottom: 1.5rem;
+    }
+    .group-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .group-tab {
+      width: 100%;
+      min-height: 58px;
+      padding: 0.6rem 0.85rem;
+      background: var(--surface);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      text-align: left;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    .group-tab:active { transform: scale(0.98); }
+    .group-tab__name {
+      font-size: var(--step-body);
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .group-tab__sub {
+      font-size: var(--step-small);
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .group-tab.is-active {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .group-tab.is-active .group-tab__sub {
+      color: var(--paper);
+      opacity: 0.82;
+    }
+
+    /* 5x5 Student Card Grid */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .slot-card {
+      background: var(--paper);
+      padding: 1.15rem 1.15rem 1.05rem;
+      min-height: 224px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      border-top: 5px solid var(--surface);
+      transition: background-color var(--t-hover) ease, transform var(--t-ui) var(--ease-out), border-color var(--t-hover) ease;
     }
     .slot-card.has-code {
-      border-color: #c7d2fe;
-      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+      background: #ffffff;
+      border-top-color: var(--accent);
+    }
+    .slot-card.is-hidden {
+      display: none;
+    }
+    .slot-card.is-highlighted {
+      outline: 3px solid var(--accent);
+      outline-offset: -3px;
     }
 
     .slot-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
     }
     .slot-num {
-      background: #e0e7ff;
-      color: var(--primary);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
+      font-size: var(--step-body);
+      font-weight: 500;
+      color: var(--ink);
+      padding: 0.2rem 0.55rem;
+      background: var(--bg);
+    }
+    .slot-card.has-code .slot-num {
+      background: var(--paper);
     }
     .badge-status {
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-weight: 600;
+      font-size: var(--step-small);
+      font-weight: 500;
+      padding: 0.2rem 0.55rem;
     }
-    .badge-empty { background: #f1f5f9; color: #94a3b8; }
-    .badge-ready { background: #dcfce7; color: #15803d; }
+    .badge-empty {
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .badge-ready {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
 
-    .slot-body { margin-top: 10px; flex-grow: 1; cursor: pointer; }
+    .slot-body {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
     .slot-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-main);
+      font-size: var(--step-body);
+      font-weight: 500;
+      color: var(--ink);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .slot-author {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 2px;
+      font-size: var(--step-small);
       font-weight: 500;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .slot-desc {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 4px;
+      font-size: var(--step-small);
+      color: var(--muted);
+      margin-top: 0.55rem;
+      line-height: 1.45;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -164,212 +753,1163 @@
 
     .slot-footer {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.65rem;
+      background: inherit;
     }
     .btn-run {
-      font-size: 12px;
-      padding: 5px 12px;
-      background: var(--primary);
-      color: white;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
+      min-height: 38px;
+      padding: 0 0.95rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: var(--step-small);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
     }
+    .btn-run:active:not(:disabled) { transform: scale(0.97); }
     .btn-run:disabled {
-      background: #cbd5e1;
+      padding: 0 0.75rem;
+      background: var(--surface);
+      color: var(--muted);
       cursor: not-allowed;
     }
     .btn-edit-slot {
-      font-size: 12px;
-      color: #64748b;
-      background: none;
-      border: none;
-      cursor: pointer;
+      min-height: 36px;
+      padding: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: var(--step-small);
+      font-weight: 500;
       text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-thickness: 0.08em;
+      white-space: nowrap;
+      transition: color var(--t-hover) ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .slot-card:hover { transform: translateY(-3px); }
+      .btn-run:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+      .btn-edit-slot:hover { color: var(--accent); }
+      .group-tab:not(.is-active):hover { background: var(--paper); }
     }
 
-    /* 모달 공통 */
+    @media (max-width: 1200px) {
+      .grid-container {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .group-tabs {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 760px) {
+      .grid-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .group-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 520px) {
+      .grid-container {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .roster-top__actions {
+        width: 100%;
+      }
+      .roster-top__actions .button {
+        width: 100%;
+      }
+    }
+
+    /* =========================================================
+       MODALS (Viewer & Upload/Edit: data-ui overlays)
+       ========================================================= */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+      background: rgba(38, 37, 30, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 1000;
-      padding: 16px;
+      padding: 1rem;
     }
     .modal-overlay.active { display: flex; }
 
-    /* 실행 뷰어 모달 (대형 캔버스) */
-    .viewer-content {
-      background: white;
-      width: 95vw;
-      max-width: 1200px;
-      height: 90vh;
-      border-radius: 16px;
+    [data-ui].viewer-content {
+      background: var(--paper);
+      color: var(--ink);
+      width: 96vw;
+      max-width: 1220px;
+      height: 90dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      border: 2px solid var(--ink);
     }
-    .viewer-header {
-      padding: 14px 20px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
+    [data-ui] .viewer-header {
+      padding: 0.85rem 1.25rem;
+      background: var(--ink);
+      color: var(--paper);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
     }
-    .viewer-frame {
+    [data-ui] .viewer-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+    [data-ui] #viewTitle {
+      font-size: var(--step-lead);
+      font-weight: 500;
+      color: var(--paper);
+    }
+    [data-ui] #viewAuthor {
+      font-size: var(--step-small);
+      color: var(--bg);
+    }
+    [data-ui] .viewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    [data-ui] .viewer-btn {
+      min-height: 36px;
+      padding: 0 0.85rem;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: var(--step-small);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color var(--t-hover) ease, color var(--t-hover) ease, transform var(--t-press) var(--ease-out);
+    }
+    [data-ui] .viewer-btn:active { transform: scale(0.96); }
+    [data-ui] .viewer-btn.is-on {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    [data-ui] .viewer-frame {
       flex: 1;
+      min-height: 0;
       width: 100%;
-      border: none;
+      border: 0;
       background: #ffffff;
     }
-    .viewer-footer {
-      padding: 12px 20px;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
+
+    /* 스마트폰 가상 터치 조작패드 (방향키 + 스페이스바/엔터) */
+    [data-ui] .mobile-gamepad {
+      display: none;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0.65rem 0.9rem;
+      border-top: 2px solid var(--surface);
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    [data-ui] .mobile-gamepad.is-visible {
+      display: flex;
+    }
+    [data-ui] .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 5px;
+    }
+    [data-ui] .pad-key {
+      background: var(--paper);
+      color: var(--ink);
+      font-size: var(--step-small);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 80ms ease, color 80ms ease, transform 80ms ease;
+    }
+    [data-ui] .pad-key svg {
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+    [data-ui] .pad-key.is-pressed,
+    [data-ui] .pad-key:active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      transform: scale(0.94);
+    }
+    [data-ui] .dpad-up { grid-column: 2; grid-row: 1; }
+    [data-ui] .dpad-left { grid-column: 1; grid-row: 2; }
+    [data-ui] .dpad-down { grid-column: 2; grid-row: 2; }
+    [data-ui] .dpad-right { grid-column: 3; grid-row: 2; }
+    [data-ui] .action-keys {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 118px;
+    }
+    [data-ui] .pad-key--space {
+      min-height: 48px;
+      padding: 0 0.9rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    [data-ui] .pad-key--enter {
+      min-height: 38px;
+      padding: 0 0.9rem;
+    }
+
+    [data-ui] .viewer-footer {
+      padding: 0.75rem 1.25rem;
+      background: var(--surface);
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: var(--step-small);
+    }
+
+    @media (max-width: 768px) {
+      #viewerModal.modal-overlay {
+        padding: 0;
+      }
+      [data-ui].viewer-content {
+        width: 100vw;
+        max-width: none;
+        height: 100dvh;
+        border: 0;
+      }
+      [data-ui] .viewer-header {
+        padding: 0.55rem 0.75rem;
+        gap: 0.45rem;
+      }
+      [data-ui] .viewer-title-wrap {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+      }
+      [data-ui] #viewTitle {
+        font-size: var(--step-body);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      [data-ui] #viewAuthor {
+        white-space: nowrap;
+      }
+      [data-ui] .viewer-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      [data-ui] .viewer-btn {
+        flex: 1 1 auto;
+        min-height: 34px;
+        padding: 0 0.5rem;
+      }
+      [data-ui] .viewer-footer {
+        padding: 0.5rem 0.75rem;
+      }
+      [data-ui] .viewer-footer__hint {
+        display: none;
+      }
+      [data-ui] .viewer-footer:has(#viewEditBtn[style*="none"]) {
+        display: none;
+      }
+    }
+
+    [data-ui].edit-content {
+      background: var(--paper);
+      color: var(--ink);
+      width: 92vw;
+      max-width: 660px;
+      max-height: 90dvh;
+      padding: 1.75rem;
+      overflow-y: auto;
+      border: 2px solid var(--ink);
+    }
+    [data-ui] .edit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    [data-ui] #editModalTitle {
+      font-size: var(--step-lead);
+      font-weight: 500;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: var(--step-small);
+      font-weight: 500;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--muted);
+      border-radius: var(--radius);
+      font-size: var(--step-body);
+      color: var(--ink);
+    }
+    .form-group textarea {
+      height: 170px;
+      font-size: var(--step-small);
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .form-note {
+      display: block;
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: var(--step-small);
+    }
+    .form-label-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
     }
 
-    /* 업로드/수정 모달 */
-    .edit-content {
-      background: white;
-      width: 90vw;
-      max-width: 640px;
-      max-height: 90vh;
-      border-radius: 16px;
-      padding: 24px;
-      overflow-y: auto;
-      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+    /* =========================================================
+       MOTION LAYER (content visible without JS & reduced motion)
+       ========================================================= */
+    .lines .line {
+      display: block;
+      overflow: clip;
+      padding-bottom: 0.1em;
+      margin-bottom: -0.1em;
     }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-    .form-group input, .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-    }
-    .form-group textarea { height: 160px; font-family: monospace; font-size: 12px; resize: vertical; }
+    .lines [data-line] { display: block; }
 
-    /* 로딩 인디케이터 */
-    #loading-bar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: 4px;
-      background: linear-gradient(90deg, #4f46e5, #10b981);
-      display: none;
-      z-index: 9999;
+    @media (prefers-reduced-motion: no-preference) {
+      .js .hero [data-line] {
+        transform: translateY(105%);
+        animation: hero-line 820ms var(--ease-expo) forwards;
+        animation-delay: calc(90ms + var(--i, 0) * var(--stagger-line));
+      }
+      .js .hero [data-load] {
+        opacity: 0;
+        transform: translateY(14px);
+        animation: hero-rise 560ms var(--ease-out) forwards;
+        animation-delay: var(--d, 320ms);
+      }
+      .js [data-reveal] {
+        opacity: 0;
+        transform: translateY(22px);
+        transition: opacity 720ms var(--ease-expo), transform 860ms var(--ease-expo);
+        transition-delay: calc(var(--k, 0) * var(--stagger-item));
+      }
+      .js [data-reveal].is-in {
+        opacity: 1;
+        transform: none;
+      }
     }
+    @keyframes hero-line { to { transform: none; } }
+    @keyframes hero-rise { to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body>
 
-  <div id="loading-bar"></div>
+  <div id="loading-bar" role="progressbar" aria-label="데이터 동기화 중"></div>
 
-  <header>
-    <div class="title-group">
-      <h1>🚀 5학년 5반 바이브 코딩 아케이드</h1>
-      <p>우리 반 친구들이 AI와 함께 직접 만든 프로그램 갤러리입니다. 카드를 눌러 직접 플레이해 보세요!</p>
+  <!-- HERO: Striped card beside the room -->
+  <header class="hero">
+    <div class="hero-card">
+      <div class="stripe-band" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="hero-card__main">
+        <div class="hero-stamp" data-load style="--d: 180ms" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" fill="#26251e"/>
+            <rect x="5" y="5" width="4" height="4" fill="#ecebe7"/>
+            <rect x="11" y="5" width="4" height="4" fill="#ecebe7"/>
+            <rect x="17" y="5" width="4" height="4" fill="#2456d6"/>
+            <rect x="23" y="5" width="4" height="4" fill="#ecebe7"/>
+            <rect x="29" y="5" width="2" height="4" fill="#ecebe7"/>
+            <rect x="5" y="11" width="4" height="4" fill="#ecebe7"/>
+            <rect x="11" y="11" width="4" height="4" fill="#2456d6"/>
+            <rect x="17" y="11" width="4" height="4" fill="#ecebe7"/>
+            <rect x="23" y="11" width="4" height="4" fill="#ecebe7"/>
+            <rect x="5" y="17" width="4" height="4" fill="#ecebe7"/>
+            <rect x="11" y="17" width="4" height="4" fill="#ecebe7"/>
+            <rect x="17" y="17" width="4" height="4" fill="#ecebe7"/>
+            <rect x="23" y="17" width="4" height="4" fill="#2456d6"/>
+            <rect x="5" y="25" width="26" height="6" fill="#2456d6"/>
+          </svg>
+        </div>
+
+        <h1 class="hero-title lines">
+          <span class="line"><span data-line style="--i:0">5학년 5반</span></span>
+          <span class="line"><span data-line style="--i:1">바이브 코딩 전시장</span></span>
+        </h1>
+
+        <div class="hero-lead" data-load style="--d: 340ms">
+          <p>
+            출석번호 1번부터 25번까지<br>
+            AI와 대화하며 설계하고<br>
+            AI와 대화하며 수정했습니다.
+          </p>
+          <p class="hero-lead__era">필요한 프로그램을 만들어쓰는 시대.</p>
+        </div>
+
+        <div class="hero-actions" data-load style="--d: 440ms">
+          <a class="button" href="#roster">출석번호 작품 열기</a>
+        </div>
+      </div>
+
+      <nav class="hero-card__foot" aria-label="전시장 주요 이동">
+        <a class="link-plain" href="#stage">전표 무대</a>
+        <a class="link-plain" href="#roster">25석 작품 카드</a>
+        <button type="button" class="link-plain" onclick="loadAllProjects()">새로고침</button>
+      </nav>
     </div>
-    <div class="header-actions">
-      <button class="btn btn-outline" onclick="loadAllProjects()">🔄 새로고침</button>
+
+    <div class="hero-room" data-ui aria-label="바이브 코딩 AI 파트너 스튜디오">
+      <div class="vibe-studio">
+        <p class="vibe-studio__heading">쉽게 사용하는 AI 도구들</p>
+
+        <div class="vibe-partners" role="tablist" aria-label="쉽게 사용하는 AI 도구들">
+          <button type="button" class="ai-partner-card is-active" role="tab" aria-selected="true" data-ai-idx="0" onclick="selectAiPartner(0, true)">
+            <span class="ai-partner-mark ai-partner-mark--gemini" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/>
+              </svg>
+            </span>
+            <span class="ai-partner-name">Gemini</span>
+          </button>
+
+          <button type="button" class="ai-partner-card" role="tab" aria-selected="false" data-ai-idx="1" onclick="selectAiPartner(1, true)">
+            <span class="ai-partner-mark ai-partner-mark--claude" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/>
+              </svg>
+            </span>
+            <span class="ai-partner-name">Claude</span>
+          </button>
+
+          <button type="button" class="ai-partner-card" role="tab" aria-selected="false" data-ai-idx="2" onclick="selectAiPartner(2, true)">
+            <span class="ai-partner-mark ai-partner-mark--chatgpt" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/>
+              </svg>
+            </span>
+            <span class="ai-partner-name">ChatGPT</span>
+          </button>
+        </div>
+
+        <div class="vibe-console" aria-live="polite">
+          <div class="vibe-console__row">
+            <span class="vibe-console__tag" id="vibePartnerTag">Gemini와 함께 쓰는 우리 말 코딩 주문</span>
+            <p class="vibe-console__prompt" id="vibePromptText">
+              “방향키로 파란 우주선을 움직여서 떨어지는 별똥별을 피하는 게임을 단일 HTML 파일로 만들어 줘.”
+            </p>
+          </div>
+          <div class="vibe-console__code nums">
+            <span class="vibe-console__snippet" id="vibeCodeSnippet">&lt;!DOCTYPE html&gt; · canvas 별똥별 피하기 · 점수판과 재시작 완성</span>
+            <button type="button" class="vibe-console__try" onclick="openPracticeGame(currentAiIdx)">시범 게임 실행</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-room__caption nums" id="heroLiveBadge">
+        출석번호 1번–25번 · 실시간 작품 대장 연결됨
+      </p>
     </div>
   </header>
 
-  <main class="grid-container" id="gridContainer"></main>
+  <main>
+    <!-- SECTION 2: SHOWCASE — Output slips over subtle sunlit classroom -->
+    <section class="showcase" id="stage" aria-labelledby="stageHeading">
+      <img class="showcase__bg" src="assets/classroom-bg.jpg" width="1408" height="768" loading="lazy" decoding="async" alt="창가로 햇살이 은은하게 들어오는 조용한 초등학교 교실과 나무 책상 풍경">
 
-  <!-- 1. 실행 뷰어 모달 (보안 권한 풀셋 적용: allow-same-origin, allow-forms, allow-popups) -->
-  <div class="modal-overlay" id="viewerModal">
-    <div class="viewer-content">
-      <div class="viewer-header">
-        <div>
-          <strong id="viewTitle" style="font-size: 18px; color: var(--primary);">작품 제목</strong>
-          <span id="viewAuthor" style="font-size: 13px; color: var(--text-muted); margin-left: 8px;">제작자</span>
-        </div>
-        <div>
-          <button class="btn btn-outline" onclick="reloadIframe()" style="padding: 6px 12px;">다시 시작</button>
-          <button class="btn btn-outline" onclick="closeViewer()" style="padding: 6px 12px; margin-left: 6px;">✕ 닫기</button>
+      <div class="showcase__intro" data-reveal style="--k:0">
+        <h2 id="stageHeading">교실 밖으로 나온 코드</h2>
+        <p class="showcase__statement">
+          25명의 작품들이 있습니다.<br>
+          아래 랜덤카드를 누르면 브라우저 안에서<br>
+          친구들이 만든 프로그램으로 이동합니다.
+        </p>
+        <div class="showcase__actions">
+          <button type="button" class="showcase__shuffle-btn" onclick="shuffleFeaturedSlips()">다른 작품 랜덤 뽑기</button>
         </div>
       </div>
-      <iframe class="viewer-frame" id="projectIframe" sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups"></iframe>
+
+      <div class="slips-row" id="featuredSlips" aria-live="polite">
+        <button type="button" class="slip slip--h1" id="featSlip-0" data-reveal style="--k:1" onclick="handleFeaturedSlip(0)">
+          <div>
+            <div class="slip__head nums" data-slip-title>랜덤 작품 카드</div>
+            <div class="slip__dots" aria-hidden="true">····························</div>
+            <p class="slip__copy" data-slip-desc>우리 반 친구들의 작품을 공정하게 무작위로 불러오고 있습니다.</p>
+          </div>
+          <span class="slip__action" data-slip-cta>자리 확인하기</span>
+        </button>
+
+        <button type="button" class="slip slip--h2" id="featSlip-1" data-reveal style="--k:2" onclick="handleFeaturedSlip(1)">
+          <div>
+            <div class="slip__head nums" data-slip-title>랜덤 작품 카드</div>
+            <div class="slip__dots" aria-hidden="true">····························</div>
+            <p class="slip__copy" data-slip-desc>우리 반 친구들의 작품을 공정하게 무작위로 불러오고 있습니다.</p>
+          </div>
+          <span class="slip__action" data-slip-cta>자리 확인하기</span>
+        </button>
+
+        <button type="button" class="slip slip--h3" id="featSlip-2" data-reveal style="--k:3" onclick="handleFeaturedSlip(2)">
+          <div>
+            <div class="slip__head nums" data-slip-title>랜덤 작품 카드</div>
+            <div class="slip__dots" aria-hidden="true">····························</div>
+            <p class="slip__copy" data-slip-desc>우리 반 친구들의 작품을 공정하게 무작위로 불러오고 있습니다.</p>
+          </div>
+          <span class="slip__action" data-slip-cta>자리 확인하기</span>
+        </button>
+
+        <button type="button" class="slip slip--h4" id="featSlip-3" data-reveal style="--k:4" onclick="handleFeaturedSlip(3)">
+          <div>
+            <div class="slip__head nums" data-slip-title>랜덤 작품 카드</div>
+            <div class="slip__dots" aria-hidden="true">····························</div>
+            <p class="slip__copy" data-slip-desc>우리 반 친구들의 작품을 공정하게 무작위로 불러오고 있습니다.</p>
+          </div>
+          <span class="slip__action" data-slip-cta>자리 확인하기</span>
+        </button>
+
+        <button type="button" class="slip slip--h5" id="featSlip-4" data-reveal style="--k:5" onclick="handleFeaturedSlip(4)">
+          <div>
+            <div class="slip__head nums" data-slip-title>랜덤 작품 카드</div>
+            <div class="slip__dots" aria-hidden="true">····························</div>
+            <p class="slip__copy" data-slip-desc>우리 반 친구들의 작품을 공정하게 무작위로 불러오고 있습니다.</p>
+          </div>
+          <span class="slip__action" data-slip-cta>자리 확인하기</span>
+        </button>
+
+        <button type="button" class="slip slip--h6" id="featSlip-5" data-reveal style="--k:6" onclick="handleFeaturedSlip(5)">
+          <div>
+            <div class="slip__head nums" data-slip-title>랜덤 작품 카드</div>
+            <div class="slip__dots" aria-hidden="true">····························</div>
+            <p class="slip__copy" data-slip-desc>우리 반 친구들의 작품을 공정하게 무작위로 불러오고 있습니다.</p>
+          </div>
+          <span class="slip__action" data-slip-cta>자리 확인하기</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 25 STUDENT SLOTS — 5x5 Card Grid -->
+    <section class="roster-section" id="roster" aria-labelledby="rosterHeading">
+      <div class="roster-top">
+        <h2 class="roster-heading" id="rosterHeading" data-reveal style="--k:0">
+          <span class="roster-heading__soft nums">1번부터 25번까지</span>
+          <span class="roster-heading__strong">출석번호 작품 카드</span>
+        </h2>
+
+        <div class="roster-top__actions" data-reveal style="--k:1">
+          <p class="roster-status-summary nums" id="rosterCountText">전체 25석 · 등록 현황 확인 중</p>
+          <button type="button" class="button" onclick="loadAllProjects()">목록 새로고침</button>
+        </div>
+      </div>
+
+      <div class="roster-filter-bar" aria-label="분단별 작품 보기 필터">
+        <div class="group-tabs" role="tablist" aria-label="분단별 작품 보기">
+          <button type="button" class="group-tab is-active" role="tab" aria-selected="true" data-filter="all" onclick="setRosterFilter('all', this)">
+            <span class="group-tab__name">전체 자리</span>
+            <span class="group-tab__sub nums" id="tabSubAll">1번–25번 모두 보기</span>
+          </button>
+          <button type="button" class="group-tab" role="tab" aria-selected="false" data-filter="ready" onclick="setRosterFilter('ready', this)">
+            <span class="group-tab__name">체험 가능 작품</span>
+            <span class="group-tab__sub nums" id="tabSubReady">등록된 게임 모아보기</span>
+          </button>
+          <button type="button" class="group-tab" role="tab" aria-selected="false" data-filter="g1" onclick="setRosterFilter('g1', this)">
+            <span class="group-tab__name">1분단</span>
+            <span class="group-tab__sub nums">출석 1번–5번</span>
+          </button>
+          <button type="button" class="group-tab" role="tab" aria-selected="false" data-filter="g2" onclick="setRosterFilter('g2', this)">
+            <span class="group-tab__name">2분단</span>
+            <span class="group-tab__sub nums">출석 6번–10번</span>
+          </button>
+          <button type="button" class="group-tab" role="tab" aria-selected="false" data-filter="g3" onclick="setRosterFilter('g3', this)">
+            <span class="group-tab__name">3분단</span>
+            <span class="group-tab__sub nums">출석 11번–15번</span>
+          </button>
+          <button type="button" class="group-tab" role="tab" aria-selected="false" data-filter="g4" onclick="setRosterFilter('g4', this)">
+            <span class="group-tab__name">4분단</span>
+            <span class="group-tab__sub nums">출석 16번–20번</span>
+          </button>
+          <button type="button" class="group-tab" role="tab" aria-selected="false" data-filter="g5" onclick="setRosterFilter('g5', this)">
+            <span class="group-tab__name">5분단</span>
+            <span class="group-tab__sub nums">출석 21번–25번</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-container" id="gridContainer" role="region" aria-live="polite" aria-label="출석번호별 작품 카드 목록"></div>
+    </section>
+  </main>
+
+  <!-- 1. 실행 뷰어 모달 (보안 권한 풀셋 유지: allow-same-origin, allow-forms, allow-popups) -->
+  <div class="modal-overlay" id="viewerModal" role="dialog" aria-modal="true" aria-labelledby="viewTitle">
+    <div class="viewer-content" data-ui>
+      <div class="viewer-header">
+        <div class="viewer-title-wrap">
+          <strong id="viewTitle">작품 제목</strong>
+          <span id="viewAuthor">제작자</span>
+        </div>
+        <div class="viewer-controls">
+          <button type="button" class="viewer-btn is-on" id="fitToggleBtn" aria-pressed="true" onclick="toggleMobileFit()">화면맞춤 켜짐</button>
+          <button type="button" class="viewer-btn" id="padToggleBtn" aria-pressed="false" onclick="toggleMobileGamepad()">터치 방향키</button>
+          <button type="button" class="viewer-btn" onclick="reloadIframe()">다시 시작</button>
+          <button type="button" class="viewer-btn" onclick="closeViewer()">닫기</button>
+        </div>
+      </div>
+      <iframe class="viewer-frame" id="projectIframe" title="학생 작품 실행 화면" sandbox="allow-scripts allow-modals allow-forms allow-same-origin allow-popups"></iframe>
+      <div class="mobile-gamepad" id="mobileGamepad" aria-label="모바일 터치 조작패드">
+        <div class="dpad-grid" role="group" aria-label="방향키 패드">
+          <button type="button" class="pad-key dpad-up" data-key="ArrowUp" data-code="ArrowUp" data-keycode="38" aria-label="위쪽 방향키">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 5l8 11H4z"/></svg>
+          </button>
+          <button type="button" class="pad-key dpad-left" data-key="ArrowLeft" data-code="ArrowLeft" data-keycode="37" aria-label="왼쪽 방향키">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 12l11-8v16z"/></svg>
+          </button>
+          <button type="button" class="pad-key dpad-down" data-key="ArrowDown" data-code="ArrowDown" data-keycode="40" aria-label="아래쪽 방향키">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 19L4 8h16z"/></svg>
+          </button>
+          <button type="button" class="pad-key dpad-right" data-key="ArrowRight" data-code="ArrowRight" data-keycode="39" aria-label="오른쪽 방향키">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 12L8 20V4z"/></svg>
+          </button>
+        </div>
+        <div class="action-keys" role="group" aria-label="동작 버튼">
+          <button type="button" class="pad-key pad-key--space" data-key=" " data-code="Space" data-keycode="32">점프 · 발사 (Space)</button>
+          <button type="button" class="pad-key pad-key--enter" data-key="Enter" data-code="Enter" data-keycode="13">시작 · 확인 (Enter)</button>
+        </div>
+      </div>
       <div class="viewer-footer">
-        <span style="font-size: 12px; color: var(--text-muted);">💡 키보드나 마우스로 직접 조작할 수 있습니다.</span>
-        <button class="btn btn-outline" id="viewEditBtn" style="font-size: 13px;">✏️ 이 프로그램 코드 수정하기</button>
+        <span class="viewer-footer__hint">키보드·마우스 또는 상단의 [터치 방향키]로 화면 안을 직접 조작할 수 있습니다.</span>
+        <button type="button" class="button" id="viewEditBtn" style="min-height:38px; padding:0 1rem; font-size:var(--step-small);">이 프로그램 코드 수정하기</button>
       </div>
     </div>
   </div>
 
   <!-- 2. 업로드 / 수정 모달 -->
-  <div class="modal-overlay" id="editModal">
-    <div class="edit-content">
-      <h2 id="editModalTitle" style="font-size: 18px; margin-bottom: 16px;">프로그램 업로드 & 수정</h2>
-      
+  <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="edit-content" data-ui>
+      <div class="edit-head">
+        <h2 id="editModalTitle">프로그램 업로드 및 수정</h2>
+        <button type="button" class="link-plain" onclick="closeEditModal()">닫기</button>
+      </div>
+
+      <div class="form-group" id="slotPickerGroup" style="display:none;">
+        <label for="editSlotSelect">출석번호 선택 (1번–25번)</label>
+        <select id="editSlotSelect" onchange="changeEditSlot(this.value)"></select>
+      </div>
+
       <div class="form-group">
-        <label>작성자 (출석번호 / 이름)</label>
+        <label for="editAuthor">작성자 (출석번호 / 이름)</label>
         <input type="text" id="editAuthor" placeholder="예: 5번 김철수">
       </div>
 
       <div class="form-group">
-        <label>프로그램 제목</label>
+        <label for="editTitle">프로그램 제목</label>
         <input type="text" id="editTitle" placeholder="예: 스페이스 레이저 슈팅 게임">
       </div>
 
       <div class="form-group">
-        <label>설명 (한 줄 소개)</label>
+        <label for="editDesc">설명 (한 줄 소개)</label>
         <input type="text" id="editDesc" placeholder="예: 방향키로 비행기를 움직여 외계인을 물리치는 게임입니다.">
       </div>
 
       <div class="form-group">
-        <label>수정 비밀번호 (4자리 PIN 또는 선생님 마스터 비밀번호)</label>
-        <input type="password" id="editPin" placeholder="처음 등록 시 사용할 4자리 숫자를 입력하세요">
-        <small style="color: var(--text-muted); font-size: 11px;">* 처음 등록할 때 지정한 번호로만 나중에 수정할 수 있습니다.</small>
+        <label for="editPin">수정 비밀번호 (4자리 숫자 PIN 또는 선생님 마스터 비밀번호)</label>
+        <input type="password" id="editPin" aria-describedby="pinRuleNote" placeholder="처음 등록할 때 사용할 4자리 숫자를 입력하세요">
+        <small class="form-note" id="pinRuleNote">처음 등록할 때 지정한 번호로만 나중에 코드를 고칠 수 있습니다.</small>
       </div>
 
       <div class="form-group">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <label style="margin:0;">HTML 코드 내용</label>
+        <div class="form-label-row">
+          <label for="editCode" style="margin:0;">HTML 코드 내용</label>
           <input type="file" id="fileUpload" accept=".html,.htm" style="display:none;" onchange="handleFileSelect(event)">
-          <button type="button" class="btn btn-outline" style="font-size:11px; padding:4px 8px;" onclick="document.getElementById('fileUpload').click()">📁 .html 파일 불러오기</button>
+          <button type="button" class="button button--surface" style="min-height:34px; padding:0 0.8rem; font-size:var(--step-small);" onclick="document.getElementById('fileUpload').click()">HTML 파일 불러오기</button>
         </div>
-        <textarea id="editCode" placeholder="<!DOCTYPE html> ... AI가 만들어준 전체 코드를 여기에 붙여넣으세요."></textarea>
+        <textarea id="editCode" class="nums" spellcheck="false" placeholder="<!DOCTYPE html> ... AI가 만들어 준 전체 코드를 여기에 붙여넣으세요."></textarea>
       </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px;">
-        <button class="btn btn-outline" onclick="closeEditModal()">취소</button>
-        <button class="btn btn-primary" onclick="saveProject()">저장 및 배포</button>
+      <div class="form-actions">
+        <button type="button" class="button button--surface" onclick="closeEditModal()">취소</button>
+        <button type="button" class="button" onclick="saveProject()">저장 및 배포</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ★★★ [필수] 여기에 Step 1에서 복사한 Google Apps Script 웹 앱 URL을 붙여넣으세요 ★★★
+    // [필수] Google Apps Script 웹 앱 URL
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxqkOz9CMvoXRK5O7cRKZG4wby7zirf3aNO6ItEDiM71j1Cts10wUzVxrxm7DKJdmHhrg/exec";
 
     let projects = [];
     let currentSlot = null;
+    let activeFilter = 'all';
+    let isPracticeMode = false;
+    let currentPracticeIdx = 0;
+    let featuredTargets = [1, 2, 3, 4, 5, 6];
+    let readySlotDeck = [];
+    let waitingSlotDeck = [];
 
-    // 1. 초기 25개 슬롯 렌더링
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function drawFromDeck(deck, pool, count, excludeSet = new Set()) {
+      const picked = [];
+      const validPool = pool.filter(s => !excludeSet.has(s));
+      if (validPool.length === 0) return picked;
+
+      while (picked.length < count && picked.length < validPool.length) {
+        if (deck.length === 0) {
+          deck.push(...shuffleArray(validPool));
+        }
+        const candidate = deck.shift();
+        if (validPool.includes(candidate) && !picked.includes(candidate)) {
+          picked.push(candidate);
+        }
+      }
+      return picked;
+    }
+
+    const PRACTICE_DEMOS = [
+      {
+        title: '시범 실행 · Gemini 별똥별 피하기 게임',
+        author: 'Gemini 프롬프트 시범 코드',
+        code: `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><style>
+  body { margin:0; background:#1c1b17; color:#ecebe7; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100svh; overflow:hidden; }
+  canvas { background:#26251e; border:3px solid #ecebe7; max-width:95vw; }
+  p { margin:12px 0 0; font-size:15px; }
+</style></head><body>
+  <canvas id="c" width="520" height="360"></canvas>
+  <p>왼쪽·오른쪽 방향키(또는 마우스 이동)로 파란 우주선을 움직여 별똥별을 피하세요!</p>
+  <script>
+    const c = document.getElementById('c'), ctx = c.getContext('2d');
+    let px = 240, score = 0, over = false, stars = [];
+    const keys = {};
+    addEventListener('keydown', e => { keys[e.key] = true; if (over && e.key === ' ') reset(); });
+    addEventListener('keyup', e => { keys[e.key] = false; });
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); px = Math.max(20, Math.min(500, (e.clientX - r.left) * (c.width / r.width))); });
+    c.addEventListener('click', () => { if (over) reset(); });
+    function reset() { px = 240; score = 0; over = false; stars = []; }
+    function loop() {
+      if (!over) {
+        if (keys.ArrowLeft) px = Math.max(20, px - 6);
+        if (keys.ArrowRight) px = Math.min(500, px + 6);
+        if (Math.random() < 0.08 + score * 0.0005) stars.push({ x: Math.random() * 500 + 10, y: -10, s: 2.8 + Math.random() * 2.5 });
+        stars.forEach(st => { st.y += st.s; if (Math.abs(st.x - px) < 20 && Math.abs(st.y - 325) < 16) over = true; });
+        stars = stars.filter(st => st.y < 375);
+        score++;
+      }
+      ctx.clearRect(0, 0, 520, 360);
+      ctx.fillStyle = '#2456d6';
+      ctx.fillRect(px - 18, 316, 36, 18);
+      ctx.fillStyle = '#ecebe7';
+      stars.forEach(st => ctx.fillRect(st.x - 5, st.y - 5, 10, 10));
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('점수 ' + Math.floor(score / 10), 16, 28);
+      if (over) {
+        ctx.fillStyle = 'rgba(28,27,23,0.82)';
+        ctx.fillRect(0, 0, 520, 360);
+        ctx.fillStyle = '#ecebe7';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText('아쉽네요! 스페이스바 또는 화면 클릭으로 재시작', 38, 185);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  <\/script>
+<\/body><\/html>`
+      },
+      {
+        title: '시범 실행 · Claude 우리 반 오늘 급식 인기투표',
+        author: 'Claude 프롬프트 시범 코드',
+        code: `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#ecebe7; color:#26251e; font-family:sans-serif; display:flex; align-items:center; justify-content:center; min-height:100svh; padding:20px; }
+  .board { background:#ffffff; border:2px solid #26251e; width:100%; max-width:580px; padding:28px; }
+  .head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:20px; }
+  h1 { margin:0; font-size:24px; }
+  .total { font-size:15px; color:#57554d; font-weight:600; }
+  .item { margin-bottom:16px; padding:14px; background:#f5f4f0; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+  .name { font-size:17px; font-weight:700; }
+  .stat { font-size:15px; font-weight:600; color:#1d49c0; }
+  .bar-bg { width:100%; height:22px; background:#dfdedb; overflow:hidden; }
+  .bar-fill { height:100%; width:0%; background:#1d49c0; transition:width 0.35s ease; }
+  .vote-btn { padding:8px 16px; background:#26251e; color:#ffffff; border:0; font-size:14px; font-weight:600; cursor:pointer; }
+  .vote-btn:hover { background:#1d49c0; }
+  .foot { display:flex; justify-content:space-between; align-items:center; margin-top:18px; font-size:14px; color:#57554d; }
+  .reset-btn { background:#dfdedb; color:#26251e; border:0; padding:7px 14px; font-weight:600; cursor:pointer; }
+</style></head><body>
+  <div class="board">
+    <div class="head">
+      <h1>5학년 5반 오늘 급식 인기투표</h1>
+      <span class="total" id="totalTxt">총 0표 참여</span>
+    </div>
+    <div id="list"></div>
+    <div class="foot">
+      <span>메뉴의 투표하기 버튼을 누르면 막대그래프가 바로 올라갑니다.</span>
+      <button class="reset-btn" onclick="resetVotes()">초기화</button>
+    </div>
+  </div>
+  <script>
+    const menus = ['수제 등심 돈가스', '매콤 떡볶이와 김말이', '한우 카레라이스', '콘치즈 닭갈비덮밥'];
+    let votes = [5, 7, 3, 4];
+    const list = document.getElementById('list');
+    menus.forEach((m, i) => {
+      const el = document.createElement('div');
+      el.className = 'item';
+      el.innerHTML = '<div class="row"><span class="name">' + m + '</span><div><span class="stat" id="st-' + i + '">0표 (0%)</span> <button class="vote-btn" onclick="vote(' + i + ')">투표하기 +1</button></div></div><div class="bar-bg"><div class="bar-fill" id="bar-' + i + '"></div></div>';
+      list.appendChild(el);
+    });
+    function render() {
+      const sum = votes.reduce((a, b) => a + b, 0);
+      document.getElementById('totalTxt').textContent = '총 ' + sum + '표 참여';
+      votes.forEach((v, i) => {
+        const pct = sum ? Math.round((v / sum) * 100) : 0;
+        document.getElementById('st-' + i).textContent = v + '표 (' + pct + '%) ';
+        document.getElementById('bar-' + i).style.width = pct + '%';
+      });
+    }
+    function vote(i) { votes[i]++; render(); }
+    function resetVotes() { votes = [0, 0, 0, 0]; render(); }
+    render();
+  <\/script>
+<\/body><\/html>`
+      },
+      {
+        title: '시범 실행 · ChatGPT 30초 두더지 잡기',
+        author: 'ChatGPT 프롬프트 시범 코드',
+        code: `<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><style>
+  * { box-sizing:border-box; user-select:none; }
+  body { margin:0; background:#26251e; color:#ecebe7; font-family:sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100svh; padding:16px; }
+  .best-banner { background:#1d49c0; color:#ffffff; padding:10px 28px; font-size:28px; font-weight:800; margin-bottom:12px; letter-spacing:-0.02em; }
+  .hud { display:flex; gap:24px; font-size:20px; font-weight:700; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:repeat(3, 112px); gap:14px; }
+  .hole { width:112px; height:96px; background:#3b392f; border-bottom:6px solid #171612; position:relative; overflow:hidden; cursor:pointer; }
+  .mole { position:absolute; left:18px; right:18px; bottom:-80px; height:76px; background:#b85a32; border-radius:38px 38px 0 0; transition:bottom 0.12s ease-out; display:flex; flex-direction:column; align-items:center; padding-top:18px; }
+  .hole.up .mole { bottom:0; }
+  .eyes { display:flex; gap:16px; }
+  .eye { width:8px; height:8px; background:#171612; border-radius:50%; }
+  .nose { width:14px; height:9px; background:#ecebe7; border-radius:7px; margin-top:6px; }
+  .start-btn { margin-top:20px; padding:10px 24px; font-size:16px; font-weight:700; background:#ecebe7; color:#26251e; border:0; cursor:pointer; }
+  .start-btn:hover { background:#1d49c0; color:#ffffff; }
+</style></head><body>
+  <div class="best-banner" id="bestTxt">최고 점수 0점</div>
+  <div class="hud">
+    <span id="scoreTxt">현재 점수: 0점</span>
+    <span id="timeTxt">남은 시간: 30초</span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <button class="start-btn" id="startBtn" onclick="startGame()">새 게임 시작</button>
+  <script>
+    let score = 0, best = 0, timeLeft = 30, activeIdx = -1, moleTimer = null, clockTimer = null, running = false;
+    const grid = document.getElementById('grid');
+    const holes = [];
+    let audioCtx = null;
+    function beep(freq) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; o.type = 'triangle';
+        g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + 0.12);
+      } catch {}
+    }
+    for (let i = 0; i < 9; i++) {
+      const h = document.createElement('div');
+      h.className = 'hole';
+      h.innerHTML = '<div class="mole"><div class="eyes"><span class="eye"></span><span class="eye"></span></div><div class="nose"></div></div>';
+      h.addEventListener('pointerdown', () => {
+        if (!running || i !== activeIdx) return;
+        score += 10;
+        if (score > best) best = score;
+        beep(660);
+        h.classList.remove('up');
+        activeIdx = -1;
+        updateHud();
+      });
+      grid.appendChild(h);
+      holes.push(h);
+    }
+    function updateHud() {
+      document.getElementById('scoreTxt').textContent = '현재 점수: ' + score + '점';
+      document.getElementById('bestTxt').textContent = '최고 점수 ' + best + '점';
+      document.getElementById('timeTxt').textContent = '남은 시간: ' + timeLeft + '초';
+    }
+    function nextMole() {
+      holes.forEach(h => h.classList.remove('up'));
+      if (!running) return;
+      activeIdx = Math.floor(Math.random() * 9);
+      holes[activeIdx].classList.add('up');
+      moleTimer = setTimeout(nextMole, 480 + Math.random() * 380);
+    }
+    function startGame() {
+      clearTimeout(moleTimer); clearInterval(clockTimer);
+      score = 0; timeLeft = 30; running = true;
+      updateHud();
+      nextMole();
+      clockTimer = setInterval(() => {
+        timeLeft--;
+        updateHud();
+        if (timeLeft <= 0) {
+          running = false;
+          clearTimeout(moleTimer); clearInterval(clockTimer);
+          holes.forEach(h => h.classList.remove('up'));
+          beep(330);
+        }
+      }, 1000);
+    }
+    startGame();
+  <\/script>
+<\/body><\/html>`
+      }
+    ];
+
+    let mobileAutoFit = true;
+    let mobileGamepadOpen = false;
+
+    function getGuardCode(initialAutoFit = true) {
+      return `
+        <style id="vibe-mobile-adapter-css">
+          html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+          img, video, svg { max-width: 100%; height: auto; }
+          canvas { max-width: 100%; height: auto; touch-action: none; }
+        </style>
+        <script>
+          (() => {
+            let alertCount = 0;
+            const rawAlert = window.alert;
+            window.alert = function(msg) {
+              if (++alertCount > 4) {
+                console.warn("알림창 반복 차단됨");
+                return;
+              }
+              rawAlert(msg);
+            };
+
+            window.onerror = function(msg, url, line) {
+              const errDiv = document.createElement('div');
+              errDiv.style = "position:fixed;top:0;left:0;right:0;background:#fef2f2;color:#991b1b;padding:10px 14px;font-size:13px;z-index:999999;border-bottom:2px solid #ef4444;font-family:sans-serif;";
+              errDiv.innerHTML = "<strong>[실행 오류 발생]</strong> " + msg + " (줄 번호: " + line + ") · AI에게 이 문장을 복사해 수정을 요청하세요.";
+              if (document.body) document.body.prepend(errDiv);
+              return false;
+            };
+
+            // 1) 터치 드래그 -> 마우스 이동 브리지 (마우스 전용 캔버스 게임 호환)
+            document.addEventListener('touchmove', (e) => {
+              const target = e.target;
+              if (!target || target.tagName !== 'CANVAS') return;
+              const t = e.touches && e.touches[0];
+              if (!t) return;
+              e.preventDefault();
+              target.dispatchEvent(new MouseEvent('mousemove', {
+                bubbles: true,
+                cancelable: true,
+                clientX: t.clientX,
+                clientY: t.clientY,
+                screenX: t.screenX,
+                screenY: t.screenY
+              }));
+            }, { passive: false });
+
+            // 2) 스마트폰 화면 폭·높이 자동 맞춤 스케일러 (고정 픽셀 레이아웃 잘림 방지)
+            let autoFit = ${initialAutoFit ? 'true' : 'false'};
+            function clearScale() {
+              if (!document.body) return;
+              document.body.style.transform = '';
+              document.body.style.transformOrigin = '';
+              document.body.style.width = '';
+              document.documentElement.style.overflowX = '';
+            }
+            function fitStage() {
+              if (!document.body) return;
+              clearScale();
+              if (!autoFit) return;
+              const vw = window.innerWidth;
+              const vh = window.innerHeight;
+              if (!vw || vw > 860) return;
+
+              const docEl = document.documentElement;
+              const body = document.body;
+              const naturalW = Math.max(docEl.scrollWidth, body.scrollWidth);
+              const naturalH = Math.max(docEl.scrollHeight, body.scrollHeight);
+              const bodyStyle = getComputedStyle(body);
+              const isLockedStage = bodyStyle.overflow === 'hidden' || bodyStyle.overflowY === 'hidden';
+
+              const scaleW = naturalW > vw + 6 ? (vw - 4) / naturalW : 1;
+              const scaleH = (isLockedStage && naturalH > vh + 8) ? (vh - 4) / naturalH : 1;
+              const s = Math.max(0.3, Math.min(scaleW, scaleH, 1));
+
+              if (s < 0.985) {
+                docEl.style.overflowX = 'hidden';
+                body.style.transformOrigin = 'top left';
+                body.style.transform = 'scale(' + s.toFixed(4) + ')';
+                body.style.width = (100 / s).toFixed(3) + '%';
+              }
+            }
+
+            addEventListener('DOMContentLoaded', fitStage);
+            addEventListener('load', () => {
+              fitStage();
+              setTimeout(fitStage, 180);
+              setTimeout(fitStage, 600);
+            });
+            addEventListener('resize', fitStage);
+
+            // 3) 부모 창에서 화면맞춤 토글 및 가상 방향키 이벤트 수신
+            addEventListener('message', (e) => {
+              const d = e.data;
+              if (!d || typeof d !== 'object') return;
+              if (d.type === 'VIBE_SET_AUTOFIT') {
+                autoFit = Boolean(d.enabled);
+                fitStage();
+              } else if (d.type === 'VIBE_KEY') {
+                const init = {
+                  key: d.key,
+                  code: d.code,
+                  keyCode: d.keyCode,
+                  which: d.keyCode,
+                  repeat: Boolean(d.repeat),
+                  bubbles: true,
+                  cancelable: true
+                };
+                const ev = new KeyboardEvent(d.eventType, init);
+                Object.defineProperty(ev, 'keyCode', { get: () => d.keyCode });
+                Object.defineProperty(ev, 'which', { get: () => d.keyCode });
+                window.dispatchEvent(ev);
+                document.dispatchEvent(new KeyboardEvent(d.eventType, init));
+                if (document.body) document.body.dispatchEvent(new KeyboardEvent(d.eventType, init));
+              }
+            });
+          })();
+        <\/script>
+      `;
+    }
+
+    // 학생 HTML에 모바일 뷰포트 메타 태그와 최적화 어댑터를 표준 모드로 안전하게 결합
+    function buildExecutableHtml(rawHtml) {
+      const html = String(rawHtml || '');
+      const hasViewport = /<meta[^>]+name=["']?viewport["']?/i.test(html);
+      const viewportMeta = hasViewport
+        ? ''
+        : '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">';
+      const injection = viewportMeta + getGuardCode(mobileAutoFit);
+
+      if (/<head[^>]*>/i.test(html)) {
+        return html.replace(/<head[^>]*>/i, (match) => match + injection);
+      }
+      if (/<html[^>]*>/i.test(html)) {
+        return html.replace(/<html[^>]*>/i, (match) => match + '<head>' + injection + '</head>');
+      }
+      if (/<!doctype[^>]*>/i.test(html)) {
+        return html.replace(/<!doctype[^>]*>/i, (match) => match + '<head>' + injection + '</head>');
+      }
+      return '<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">' + injection + '</head><body>' + html + '<\/body><\/html>';
+    }
+
+    function usesKeyboardControls(code) {
+      return /Arrow(Left|Right|Up|Down)|Key[WASD]|Space|keyCode\s*===?\s*(37|38|39|40|32|13)|addEventListener\(\s*['"]key(down|up)/i.test(String(code || ''));
+    }
+
+    function isMobileEnvironment() {
+      return window.innerWidth <= 860 || matchMedia('(pointer: coarse)').matches;
+    }
+
+    function setMobileGamepadVisible(visible) {
+      mobileGamepadOpen = Boolean(visible);
+      const pad = document.getElementById('mobileGamepad');
+      const btn = document.getElementById('padToggleBtn');
+      if (pad) pad.classList.toggle('is-visible', mobileGamepadOpen);
+      if (btn) {
+        btn.classList.toggle('is-on', mobileGamepadOpen);
+        btn.setAttribute('aria-pressed', mobileGamepadOpen ? 'true' : 'false');
+      }
+      // 패드 높이가 바뀌면 iframe 내부 화면맞춤 다시 계산
+      const iframe = document.getElementById('projectIframe');
+      if (iframe && iframe.contentWindow) {
+        setTimeout(() => {
+          iframe.contentWindow.postMessage({ type: 'VIBE_SET_AUTOFIT', enabled: mobileAutoFit }, '*');
+        }, 60);
+      }
+    }
+
+    function toggleMobileGamepad() {
+      setMobileGamepadVisible(!mobileGamepadOpen);
+    }
+
+    function toggleMobileFit() {
+      mobileAutoFit = !mobileAutoFit;
+      const btn = document.getElementById('fitToggleBtn');
+      if (btn) {
+        btn.classList.toggle('is-on', mobileAutoFit);
+        btn.setAttribute('aria-pressed', mobileAutoFit ? 'true' : 'false');
+        btn.textContent = mobileAutoFit ? '화면맞춤 켜짐' : '원본 크기';
+      }
+      const iframe = document.getElementById('projectIframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'VIBE_SET_AUTOFIT', enabled: mobileAutoFit }, '*');
+      }
+    }
+
+    // 1. 초기 25개 카드 슬롯 렌더링
     function initSlots() {
       const container = document.getElementById('gridContainer');
+      const seatGrid = document.getElementById('seatMapGrid');
+      const slotSelect = document.getElementById('editSlotSelect');
       container.innerHTML = '';
+      if (seatGrid) seatGrid.innerHTML = '';
+      slotSelect.innerHTML = '';
+
       for (let i = 1; i <= 25; i++) {
+        const groupIdx = Math.ceil(i / 5);
         const card = document.createElement('div');
-        card.className = 'slot-card';
+        card.className = 'slot-card nums';
         card.id = `slot-${i}`;
+        card.dataset.slot = String(i);
+        card.dataset.group = `g${groupIdx}`;
+        card.dataset.ready = 'false';
         card.innerHTML = `
           <div class="slot-top">
             <span class="slot-num">${i}번</span>
@@ -378,14 +1918,30 @@
           <div class="slot-body" onclick="openViewer(${i})">
             <div class="slot-title">${i}번 프로젝트</div>
             <div class="slot-author">${i}번 학생</div>
-            <div class="slot-desc">아직 등록된 작품이 없습니다.</div>
+            <div class="slot-desc">아직 등록된 작품이 없습니다. 코드를 등록하면 바로 열립니다.</div>
           </div>
           <div class="slot-footer">
-            <button class="btn-run" disabled id="runBtn-${i}" onclick="openViewer(${i})">체험하기</button>
-            <button class="btn-edit-slot" onclick="openEditModal(${i})">코드 등록/수정</button>
+            <button type="button" class="btn-run" disabled id="runBtn-${i}" onclick="openViewer(${i})">체험 대기</button>
+            <button type="button" class="btn-edit-slot" onclick="openEditModal(${i})">코드 등록·수정</button>
           </div>
         `;
         container.appendChild(card);
+
+        if (seatGrid) {
+          const seatBtn = document.createElement('button');
+          seatBtn.type = 'button';
+          seatBtn.className = 'seat-cell nums';
+          seatBtn.id = `seat-${i}`;
+          seatBtn.textContent = String(i);
+          seatBtn.setAttribute('aria-label', `${i}번 자리로 이동`);
+          seatBtn.onclick = () => jumpToSlot(i);
+          seatGrid.appendChild(seatBtn);
+        }
+
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = `${i}번 자리`;
+        slotSelect.appendChild(opt);
       }
     }
 
@@ -399,7 +1955,7 @@
       try {
         const response = await fetch(GAS_API_URL);
         const result = await response.json();
-        if (result.status === 'success') {
+        if (result.status === 'success' && Array.isArray(result.data)) {
           projects = result.data;
           updateGridUI();
         }
@@ -410,10 +1966,14 @@
       }
     }
 
-    // 3. UI 갱신
+    // 3. UI 및 전표·자리표 갱신
     function updateGridUI() {
+      let readyCount = 0;
+      const readyProjects = [];
+
       projects.forEach(p => {
         const card = document.getElementById(`slot-${p.slot}`);
+        const seat = document.getElementById(`seat-${p.slot}`);
         if (!card) return;
 
         const badge = card.querySelector('.badge-status');
@@ -424,93 +1984,284 @@
 
         titleEl.textContent = p.title || `${p.slot}번 프로젝트`;
         authorEl.textContent = p.studentName || `${p.slot}번 학생`;
-        descEl.textContent = p.description || '등록된 설명이 없습니다.';
+        descEl.textContent = p.description || '등록된 한 줄 설명이 없습니다.';
 
         if (p.hasCode) {
+          readyCount++;
+          readyProjects.push(p);
           card.classList.add('has-code');
+          card.dataset.ready = 'true';
           badge.className = 'badge-status badge-ready';
           badge.textContent = '체험 가능';
           runBtn.disabled = false;
+          runBtn.textContent = '체험하기';
+          if (seat) {
+            seat.classList.add('is-ready');
+            seat.setAttribute('aria-label', `${p.slot}번 ${p.title || '작품'} 체험 가능`);
+          }
         } else {
           card.classList.remove('has-code');
+          card.dataset.ready = 'false';
           badge.className = 'badge-status badge-empty';
           badge.textContent = '대기 중';
           runBtn.disabled = true;
+          runBtn.textContent = '체험 대기';
+          if (seat) {
+            seat.classList.remove('is-ready');
+            seat.setAttribute('aria-label', `${p.slot}번 자리 대기 중`);
+          }
         }
+      });
+
+      const countText = document.getElementById('rosterCountText');
+      const seatMapCount = document.getElementById('seatMapCount');
+      const heroBadge = document.getElementById('heroLiveBadge');
+      const tabSubReady = document.getElementById('tabSubReady');
+
+      if (countText) countText.textContent = `전체 25석 · 현재 ${readyCount}개 작품 실행 가능`;
+      if (seatMapCount) seatMapCount.textContent = `${readyCount} / 25`;
+      if (heroBadge) heroBadge.textContent = `출석번호 1번–25번 · 현재 ${readyCount}개 작품 바로 실행 가능`;
+      if (tabSubReady) tabSubReady.textContent = `현재 ${readyCount}개 열림`;
+
+      // 상단 6장의 전표에 모든 학생 작품이 공평하게 돌아가며 노출되도록 무작위 배정
+      shuffleFeaturedSlips();
+
+      applyRosterFilter();
+    }
+
+    function shuffleFeaturedSlips() {
+      const allSlots = Array.from({ length: 25 }, (_, i) => i + 1);
+      const readySlots = projects.filter(p => p.hasCode).map(p => p.slot);
+
+      let chosen = [];
+      if (readySlots.length >= 6) {
+        chosen = drawFromDeck(readySlotDeck, readySlots, 6);
+      } else {
+        chosen = [...readySlots];
+        const remainingNeeded = 6 - chosen.length;
+        const exclude = new Set(chosen);
+        const fillers = drawFromDeck(waitingSlotDeck, allSlots, remainingNeeded, exclude);
+        chosen.push(...fillers);
+      }
+
+      featuredTargets = shuffleArray(chosen);
+
+      for (let idx = 0; idx < 6; idx++) {
+        const slipEl = document.getElementById(`featSlip-${idx}`);
+        if (!slipEl) continue;
+        const slot = featuredTargets[idx];
+        const proj = projects.find(p => p.slot === slot);
+        const tEl = slipEl.querySelector('[data-slip-title]');
+        const dEl = slipEl.querySelector('[data-slip-desc]');
+        const cEl = slipEl.querySelector('[data-slip-cta]');
+
+        if (proj && proj.hasCode) {
+          slipEl.classList.add('is-ready');
+          const rawTitle = (proj.title || '').trim();
+          tEl.textContent = rawTitle.startsWith(`${proj.slot}번`) ? rawTitle : `${proj.slot}번 · ${rawTitle || '등록 작품'}`;
+          dEl.textContent = `${proj.studentName || proj.slot + '번 학생'} · ${proj.description || '브라우저에서 바로 실행할 수 있는 작품입니다.'}`;
+          cEl.textContent = '바로 실행하기';
+        } else {
+          slipEl.classList.remove('is-ready');
+          const authorName = proj && proj.studentName ? proj.studentName : `${slot}번 학생`;
+          const rawTitle = proj && proj.title ? proj.title.trim() : `${slot}번 자리 작품`;
+          tEl.textContent = rawTitle.startsWith(`${slot}번`) ? rawTitle : `${slot}번 · ${rawTitle}`;
+          dEl.textContent = `${authorName} · ${proj && proj.description ? proj.description : '아직 코드를 준비하고 있는 자리입니다.'}`;
+          cEl.textContent = '자리 카드로 이동';
+        }
+      }
+    }
+
+    function handleFeaturedSlip(idx) {
+      const slot = featuredTargets[idx] || 1;
+      const proj = projects.find(p => p.slot === slot);
+      if (proj && proj.code) {
+        openViewer(slot);
+      } else {
+        jumpToSlot(slot);
+      }
+    }
+
+    function setRosterFilter(filter, btnEl) {
+      activeFilter = filter;
+      document.querySelectorAll('.group-tab').forEach(tab => {
+        const on = tab === btnEl || (!btnEl && tab.dataset.filter === filter);
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      applyRosterFilter();
+    }
+
+    function applyRosterFilter() {
+      const cards = document.querySelectorAll('.slot-card');
+      cards.forEach(card => {
+        let show = true;
+        if (activeFilter === 'ready') show = card.dataset.ready === 'true';
+        else if (activeFilter.startsWith('g')) show = card.dataset.group === activeFilter;
+        card.classList.toggle('is-hidden', !show);
       });
     }
 
-    // 4. 실행 뷰어 (방어 스크립트 결합 및 자동 포커스 활성화)
+    function jumpToSlot(slot) {
+      const card = document.getElementById(`slot-${slot}`);
+      if (!card) return;
+      if (card.classList.contains('is-hidden')) {
+        setRosterFilter('all', document.querySelector('.group-tab[data-filter="all"]'));
+      }
+      document.querySelectorAll('.slot-card.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+      card.classList.add('is-highlighted');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => card.classList.remove('is-highlighted'), 2200);
+    }
+
+    // 가상 터치 방향키 -> iframe 내부 키보드 이벤트 전달 (연속 누름 지원)
+    function sendVirtualKey(eventType, key, code, keyCode, repeat = false) {
+      const iframe = document.getElementById('projectIframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({
+          type: 'VIBE_KEY',
+          eventType,
+          key,
+          code,
+          keyCode: Number(keyCode),
+          repeat
+        }, '*');
+      }
+    }
+
+    function initMobileGamepadControls() {
+      document.querySelectorAll('#mobileGamepad .pad-key').forEach((btn) => {
+        const key = btn.dataset.key;
+        const code = btn.dataset.code;
+        const keyCode = Number(btn.dataset.keycode);
+        let holdTimeout = null;
+        let repeatTimer = null;
+        let activePointerId = null;
+
+        const releaseKey = () => {
+          if (holdTimeout) { clearTimeout(holdTimeout); holdTimeout = null; }
+          if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+          if (activePointerId !== null) {
+            activePointerId = null;
+            btn.classList.remove('is-pressed');
+            sendVirtualKey('keyup', key, code, keyCode, false);
+          }
+        };
+
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          releaseKey();
+          activePointerId = e.pointerId;
+          if (btn.setPointerCapture) {
+            try { btn.setPointerCapture(e.pointerId); } catch {}
+          }
+          btn.classList.add('is-pressed');
+          sendVirtualKey('keydown', key, code, keyCode, false);
+          holdTimeout = setTimeout(() => {
+            repeatTimer = setInterval(() => {
+              sendVirtualKey('keydown', key, code, keyCode, true);
+            }, 65);
+          }, 190);
+        });
+
+        btn.addEventListener('pointerup', releaseKey);
+        btn.addEventListener('pointercancel', releaseKey);
+        btn.addEventListener('lostpointercapture', releaseKey);
+      });
+    }
+
+    // 프롬프트별 시범 프로그램 실행 (코드 덮어쓰기 방지를 위해 등록 버튼 숨김)
+    function openPracticeGame(demoIdx = 0) {
+      isPracticeMode = true;
+      currentSlot = null;
+      currentPracticeIdx = Number.isInteger(demoIdx) && PRACTICE_DEMOS[demoIdx] ? demoIdx : 0;
+      const demo = PRACTICE_DEMOS[currentPracticeIdx];
+      document.getElementById('viewTitle').textContent = demo.title;
+      document.getElementById('viewAuthor').textContent = demo.author;
+
+      const editBtn = document.getElementById('viewEditBtn');
+      editBtn.style.display = 'none';
+      editBtn.onclick = null;
+
+      document.getElementById('viewerModal').classList.add('active');
+      setMobileGamepadVisible(isMobileEnvironment() && usesKeyboardControls(demo.code));
+
+      const iframe = document.getElementById('projectIframe');
+      iframe.srcdoc = buildExecutableHtml(demo.code);
+      iframe.onload = () => {
+        iframe.focus();
+        if (iframe.contentWindow) iframe.contentWindow.focus();
+      };
+    }
+
+    // 4. 실행 뷰어 (방어 스크립트 + 모바일 화면 최적화 및 터치 방향키 자동 감지)
     function openViewer(slot) {
       const project = projects.find(p => p.slot === slot);
       if (!project || !project.code) {
-        alert("아직 등록된 프로그램 코드가 없습니다. [코드 등록/수정]을 먼저 진행해 주세요!");
+        alert("아직 등록된 프로그램 코드가 없습니다. [코드 등록·수정]을 먼저 진행해 주세요.");
         return;
       }
+      isPracticeMode = false;
       currentSlot = slot;
       document.getElementById('viewTitle').textContent = `[${slot}번] ${project.title}`;
       document.getElementById('viewAuthor').textContent = `제작: ${project.studentName}`;
-      
+
+      const editBtn = document.getElementById('viewEditBtn');
+      editBtn.style.display = '';
+      editBtn.textContent = '이 프로그램 코드 수정하기';
+      editBtn.onclick = () => {
+        closeViewer();
+        openEditModal(slot);
+      };
+
+      document.getElementById('viewerModal').classList.add('active');
+      setMobileGamepadVisible(isMobileEnvironment() && usesKeyboardControls(project.code));
+
       const iframe = document.getElementById('projectIframe');
+      iframe.srcdoc = buildExecutableHtml(project.code);
 
-      // 무한 루프 / 무한 alert 방지 및 런타임 에러 시 화면 상단 안내 배너 주입
-      const guardCode = `
-        <script>
-          let alertCount = 0;
-          const rawAlert = window.alert;
-          window.alert = function(msg) {
-            if (++alertCount > 4) {
-              console.warn("알림창 반복 차단됨");
-              return;
-            }
-            rawAlert(msg);
-          };
-
-          window.onerror = function(msg, url, line) {
-            const errDiv = document.createElement('div');
-            errDiv.style = "position:fixed;top:0;left:0;right:0;background:#fef2f2;color:#991b1b;padding:10px 14px;font-size:12px;z-index:999999;border-bottom:2px solid #ef4444;font-family:sans-serif;box-shadow:0 2px 8px rgba(0,0,0,0.1);";
-            errDiv.innerHTML = "⚠️ <strong>실행 오류 발생:</strong> " + msg + " (라인: " + line + ") - AI에게 이 메시지를 전달하여 수정을 요청하세요.";
-            document.body.prepend(errDiv);
-            return false;
-          };
-        <\/script>
-      `;
-
-      iframe.srcdoc = guardCode + project.code;
-
-      // 키보드 조작용 포커스 자동 활성화
       iframe.onload = () => {
         iframe.focus();
         if (iframe.contentWindow) {
           iframe.contentWindow.focus();
         }
       };
-
-      document.getElementById('viewEditBtn').onclick = () => {
-        closeViewer();
-        openEditModal(slot);
-      };
-
-      document.getElementById('viewerModal').classList.add('active');
     }
 
     function reloadIframe() {
-      if (currentSlot) {
+      if (isPracticeMode) {
+        openPracticeGame(currentPracticeIdx);
+      } else if (currentSlot) {
         openViewer(currentSlot);
       }
     }
 
     function closeViewer() {
       document.getElementById('projectIframe').srcdoc = "";
+      setMobileGamepadVisible(false);
       document.getElementById('viewerModal').classList.remove('active');
     }
 
     // 5. 등록 및 수정 모달
-    function openEditModal(slot) {
+    function openQuickUpload() {
+      document.getElementById('slotPickerGroup').style.display = 'block';
+      openEditModal(currentSlot || 1, true);
+    }
+
+    function changeEditSlot(val) {
+      const num = Number(val) || 1;
+      openEditModal(num, true);
+    }
+
+    function openEditModal(slot, keepPicker) {
       currentSlot = slot;
+      if (!keepPicker) {
+        document.getElementById('slotPickerGroup').style.display = 'none';
+      }
+      document.getElementById('editSlotSelect').value = String(slot);
       const project = projects.find(p => p.slot === slot) || {};
-      
-      document.getElementById('editModalTitle').textContent = `[5학년 5반 ${slot}번] 프로젝트 등록/수정`;
+
+      document.getElementById('editModalTitle').textContent = `5학년 5반 ${slot}번 작품 등록·수정`;
       document.getElementById('editAuthor').value = project.studentName || `${slot}번 학생`;
       document.getElementById('editTitle').value = project.title || '';
       document.getElementById('editDesc').value = project.description || '';
@@ -543,7 +2294,7 @@
       const code = document.getElementById('editCode').value.trim();
 
       if (!pin) {
-        alert("비밀번호(4자리 숫자 또는 선생님 비밀번호)를 반드시 입력해야 합니다!");
+        alert("비밀번호(4자리 숫자 또는 선생님 비밀번호)를 반드시 입력해야 합니다.");
         return;
       }
       if (!code) {
@@ -571,11 +2322,11 @@
         const result = await response.json();
 
         if (result.status === 'success') {
-          alert("🎉 성공적으로 등록되었습니다!");
+          alert("성공적으로 등록되었습니다.");
           closeEditModal();
           await loadAllProjects();
         } else {
-          alert("❌ 오류: " + result.message);
+          alert("등록 오류: " + result.message);
         }
       } catch (err) {
         alert("저장 중 통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
@@ -589,8 +2340,121 @@
       document.getElementById('loading-bar').style.display = show ? 'block' : 'none';
     }
 
+    // 모달 바깥 클릭 및 Escape 닫기
+    document.getElementById('viewerModal').addEventListener('click', (e) => {
+      if (e.target.id === 'viewerModal') closeViewer();
+    });
+    document.getElementById('editModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editModal') closeEditModal();
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('viewerModal').classList.contains('active')) closeViewer();
+        if (document.getElementById('editModal').classList.contains('active')) closeEditModal();
+      }
+    });
+
+    // 바이브 코딩 AI 파트너 (Gemini · Claude · ChatGPT) 전환 및 스크롤 모션
+    const AI_PARTNER_EXAMPLES = [
+      {
+        tag: 'Gemini와 함께 쓰는 우리 말 코딩 주문',
+        prompt: '“방향키로 파란 우주선을 움직여서 떨어지는 별똥별을 피하는 게임을 단일 HTML 파일로 만들어 줘.”',
+        snippet: '<!DOCTYPE html> · canvas 별똥별 피하기 · 점수판과 재시작 완성'
+      },
+      {
+        tag: 'Claude와 함께 다듬는 교실 웹 프로그램',
+        prompt: '“우리 반 오늘 급식 인기투표 화면을 만들고 버튼을 누르면 막대그래프가 바로 올라가게 짜 줘.”',
+        snippet: '<!DOCTYPE html> · 실시간 투표 집계 · 깔끔한 버튼 배치 완성'
+      },
+      {
+        tag: 'ChatGPT와 함께 고치는 게임 규칙과 점수판',
+        prompt: '“30초 동안 두더지를 클릭해서 잡는 게임을 만들고 최고 점수가 화면 위에 크게 나오게 해 줘.”',
+        snippet: '<!DOCTYPE html> · 타이머와 효과음 · 최고 기록 표시 완성'
+      }
+    ];
+    let currentAiIdx = 0;
+    let aiCycleTimer = null;
+
+    function selectAiPartner(idx, pauseAuto) {
+      currentAiIdx = idx % AI_PARTNER_EXAMPLES.length;
+      const item = AI_PARTNER_EXAMPLES[currentAiIdx];
+      document.querySelectorAll('.ai-partner-card').forEach((btn, i) => {
+        const active = i === currentAiIdx;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      const tagEl = document.getElementById('vibePartnerTag');
+      const promptEl = document.getElementById('vibePromptText');
+      const snippetEl = document.getElementById('vibeCodeSnippet');
+      if (tagEl) tagEl.textContent = item.tag;
+      if (promptEl) promptEl.textContent = item.prompt;
+      if (snippetEl) snippetEl.textContent = item.snippet;
+      if (pauseAuto && aiCycleTimer) {
+        clearInterval(aiCycleTimer);
+        aiCycleTimer = null;
+      }
+    }
+
+    (() => {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+      const startAiCycle = () => {
+        if (calm.matches || aiCycleTimer) return;
+        aiCycleTimer = setInterval(() => {
+          if (document.hidden) return;
+          selectAiPartner((currentAiIdx + 1) % AI_PARTNER_EXAMPLES.length, false);
+        }, 4800);
+      };
+      const stopAiCycle = () => {
+        if (aiCycleTimer) { clearInterval(aiCycleTimer); aiCycleTimer = null; }
+        selectAiPartner(0, false);
+      };
+      startAiCycle();
+      calm.addEventListener('change', () => calm.matches ? stopAiCycle() : startAiCycle());
+
+      // 2번 섹션 랜덤 전표 자동 순환 (마우스를 올리거나 포커스 중일 때는 일시 정지)
+      const slipsWrap = document.getElementById('featuredSlips');
+      let slipsPaused = false;
+      let slipsTimer = null;
+      if (slipsWrap) {
+        slipsWrap.addEventListener('pointerenter', () => { slipsPaused = true; });
+        slipsWrap.addEventListener('pointerleave', () => { slipsPaused = false; });
+        slipsWrap.addEventListener('focusin', () => { slipsPaused = true; });
+        slipsWrap.addEventListener('focusout', () => { slipsPaused = false; });
+      }
+      const startSlipsCycle = () => {
+        if (calm.matches || slipsTimer) return;
+        slipsTimer = setInterval(() => {
+          if (document.hidden || slipsPaused) return;
+          shuffleFeaturedSlips();
+        }, 7000);
+      };
+      const stopSlipsCycle = () => {
+        if (slipsTimer) { clearInterval(slipsTimer); slipsTimer = null; }
+      };
+      startSlipsCycle();
+      calm.addEventListener('change', () => calm.matches ? stopSlipsCycle() : startSlipsCycle());
+
+      // Section reveals on scroll (once)
+      if (!calm.matches && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              e.target.classList.add('is-in');
+              io.unobserve(e.target);
+            }
+          }
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+        document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+      } else {
+        document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('is-in'));
+      }
+    })();
+
     // 초기화 실행
     initSlots();
+    initMobileGamepadControls();
+    shuffleFeaturedSlips();
     loadAllProjects();
   </script>
 </body>
