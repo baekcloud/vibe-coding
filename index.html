@@ -1945,25 +1945,74 @@
       }
     }
 
-    // 2. 구글 시트에서 전체 데이터 불러오기 (GET)
+    // ---- 대용량 코드 압축 저장 (구글 시트 셀당 50,000자 제한 대응) ----
+    const SHEET_CELL_LIMIT = 49000;      // 시트 셀 최대 50,000자 (여유분 확보)
+    const COMPRESS_THRESHOLD = 40000;    // 이 길이를 넘는 코드만 압축 (작은 코드는 기존 방식 그대로 저장)
+    const GZIP_PREFIX = 'VIBEGZ1:';
+
+    async function gzipToBase64(text) {
+      const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+      const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    async function base64ToText(b64) {
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return await new Response(stream).text();
+    }
+
+    async function decodeStoredCode(code) {
+      const raw = String(code || '');
+      if (!raw.startsWith(GZIP_PREFIX)) return raw;
+      try {
+        return await base64ToText(raw.slice(GZIP_PREFIX.length));
+      } catch (err) {
+        console.error('압축 코드 해제 실패:', err);
+        return '<p style="font-family:sans-serif;padding:20px">이 브라우저에서는 압축된 작품을 열 수 없습니다. 최신 크롬·사파리·엣지에서 열어 주세요.</p>';
+      }
+    }
+
+    async function encodeCodeForSheet(code) {
+      if (code.length <= COMPRESS_THRESHOLD) return code;
+      if (typeof CompressionStream === 'undefined') {
+        throw new Error('NO_COMPRESSION');
+      }
+      return GZIP_PREFIX + await gzipToBase64(code);
+    }
+
+    // 2. 구글 시트에서 전체 데이터 불러오기 (GET, 캐시 방지)
     async function loadAllProjects() {
       if (!GAS_API_URL || GAS_API_URL.includes("YOUR_DEPLOYMENT_ID")) {
         console.warn("GAS_API_URL이 설정되지 않았습니다.");
-        return;
+        return false;
       }
       showLoading(true);
       try {
-        const response = await fetch(GAS_API_URL);
+        const sep = GAS_API_URL.includes('?') ? '&' : '?';
+        const response = await fetch(`${GAS_API_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
         const result = await response.json();
         if (result.status === 'success' && Array.isArray(result.data)) {
-          projects = result.data;
+          const decoded = await Promise.all(result.data.map(async (p) => ({
+            ...p,
+            slot: Number(p.slot),
+            code: await decodeStoredCode(p.code)
+          })));
+          projects = decoded;
           updateGridUI();
+          return true;
         }
       } catch (err) {
         console.error("데이터 로드 실패:", err);
       } finally {
         showLoading(false);
       }
+      return false;
     }
 
     // 3. UI 및 전표·자리표 갱신
@@ -2302,15 +2351,29 @@
         return;
       }
 
+      // 1) 시트 셀 제한(50,000자)에 맞게 필요 시 압축
+      let storedCode;
+      try {
+        storedCode = await encodeCodeForSheet(code);
+      } catch (err) {
+        alert(`코드가 ${code.length.toLocaleString()}자로 너무 깁니다 (시트 한 칸 최대 약 49,000자).\n이 브라우저는 자동 압축을 지원하지 않으니 최신 크롬이나 엣지에서 다시 올려 주세요.`);
+        return;
+      }
+      if (storedCode.length > SHEET_CELL_LIMIT) {
+        alert(`코드가 너무 큽니다.\n원본 ${code.length.toLocaleString()}자 → 압축 후 ${storedCode.length.toLocaleString()}자 (최대 ${SHEET_CELL_LIMIT.toLocaleString()}자)\n\n코드 안에 들어간 그림(data:image/...base64) 이나 긴 데이터를 줄여 달라고 AI에게 요청한 뒤 다시 올려 주세요.`);
+        return;
+      }
+
       showLoading(true);
 
+      const slotNum = Number(currentSlot);
       const payload = {
-        slot: currentSlot,
+        slot: slotNum,
         studentName: author,
-        title: title || `${currentSlot}번 작품`,
+        title: title || `${slotNum}번 작품`,
         description: desc,
         pin: pin,
-        code: code
+        code: storedCode
       };
 
       try {
@@ -2319,17 +2382,32 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        const result = await response.json();
+        const rawText = await response.text();
+        let result;
+        try {
+          result = JSON.parse(rawText);
+        } catch {
+          console.error('Apps Script 응답(JSON 아님):', rawText.slice(0, 1500));
+          alert(`저장 서버가 예상하지 못한 응답을 보냈습니다 (HTTP ${response.status}).\n동시에 여러 명이 올렸거나 Apps Script 오류일 수 있습니다. 10초 뒤 다시 시도해 주세요.`);
+          return;
+        }
 
-        if (result.status === 'success') {
-          alert("성공적으로 등록되었습니다.");
-          closeEditModal();
-          await loadAllProjects();
+        if (result.status !== 'success') {
+          alert("등록 오류: " + (result.message || '알 수 없는 오류') + "\n(비밀번호가 처음 등록한 번호와 같은지 확인해 주세요.)");
+          return;
+        }
+
+        // 2) 저장 후 시트에서 다시 읽어 실제 반영 여부 확인
+        closeEditModal();
+        await loadAllProjects();
+        const saved = projects.find(p => p.slot === slotNum);
+        if (saved && saved.hasCode && saved.code.trim() === code) {
+          alert(`${slotNum}번 작품이 성공적으로 등록되었습니다.`);
         } else {
-          alert("등록 오류: " + result.message);
+          alert(`서버는 저장 완료라고 응답했지만 시트에서 ${slotNum}번 코드가 확인되지 않습니다.\n잠시 후 [목록 새로고침]을 눌러 보고, 그래도 안 보이면 선생님께 알려 주세요.`);
         }
       } catch (err) {
-        alert("저장 중 통신 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+        alert("저장 중 통신 오류가 발생했습니다. 인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.");
         console.error(err);
       } finally {
         showLoading(false);
